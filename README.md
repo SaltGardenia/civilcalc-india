@@ -1,0 +1,68 @@
+# CivilCalc India
+
+Estimate materials on site, review the arithmetic and prepare a priced bill of quantities in Indian rupees. The app runs in the browser with no sign-in, paid API or remote calculation service.
+
+[Open the calculator](https://pky916575-afk.github.io/civilcalc-india/) · [Download a standalone copy](https://github.com/pky916575-afk/civilcalc-india/releases/latest) · [Check the maths](docs/calculations.md) · [Contribute](CONTRIBUTING.md)
+
+![Concrete volume, ingredient quantities and estimate in rupees](docs/dashboard.png)
+
+## Try a slab estimate
+
+1. Open Concrete. A 5 m × 4 m × 150 mm slab has a wet volume of 3 m³. Expand **Formula & assumptions** to inspect the allowances.
+2. Set wastage to zero. With the example 1 : 1.5 : 3 mixture, expect 24.192 bags of cement (50 kg each), 1.26 m³ of sand and 2.52 m³ of stone.
+3. Replace the illustrative rates with your supplier quotes. Name the slab and choose **Add to BOQ**. Repeat for other work items. Each entry keeps the rates used when it was added.
+4. In **Bill of quantities**, name the project and select **Excel** for an XLSX workbook. For PDF, select **Print / PDF** and choose Save as PDF in the print dialogue.
+
+## What you can estimate
+
+| Work | Inputs and results |
+| --- | --- |
+| Construction | Built-up area, repeated floors, contingency and cost per square foot |
+| Concrete, brickwork and plaster | Net dimensions, volume ratios, mortar and wastage |
+| Steel | Nominal diameter, length, quantity and mass |
+| Bar bending schedule and stirrups | One mark at a time, using checked straight lengths and centreline bend data. The BOQ collects marked rows, counts, cuts and totals. |
+| Paint | Net area, coats, coverage and litres |
+| Slope | Horizontal run, percentage, angle and fall |
+
+Metric and imperial display, INR pricing, light and dark themes and mobile navigation are included. The BOQ and exports use fixed base units for comparison across entries.
+
+<details><summary>View the offline mobile layout</summary>
+
+<img src="docs/mobile.png" width="330" alt="Dark theme and offline indicator on a phone">
+
+</details>
+
+## Offline use and privacy
+
+Visit once online over HTTPS and let the service worker install before disconnecting. To work without a server, download **CivilCalc-India.html** from Releases and open it in a modern browser. Browser storage holds a single project, rates and preferences. Clearing that storage or moving the file may lose your data. Unsaved calculator inputs reset on reload. Export before closing or changing devices. Other apps on the same origin can share browser storage. Avoid entering confidential client details.
+
+## Development
+
+Use Node.js 24 and pnpm 11.25.0.
+
+```sh
+git clone https://github.com/pky916575-afk/civilcalc-india.git
+cd civilcalc-india
+npm install --global pnpm@11.25.0
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Run these checks from the project directory.
+
+```sh
+pnpm test
+pnpm build
+pnpm e2e
+pnpm preview
+```
+
+Local browser tests use installed Google Chrome and regenerate both screenshots. CI uses Playwright Chromium. For a machine without Chrome, install Chromium with `pnpm exec playwright install chromium` and run the tests with the environment variable `CI=true`. The build creates the static site and single-file edition under `dist/`. GitHub Actions tests pull requests and deploys passing changes to main when Pages is configured for GitHub Actions.
+
+React, TypeScript, Tailwind CSS and Vite power the app. [The calculation module](src/engine.ts) is independent of React. [Export code](src/export.ts) writes typed spreadsheet cells using fflate. Initial implementation and tests were produced with OpenAI Codex assistance. Independent engineering review is welcome.
+
+## Limits
+
+Use only for preliminary estimates. Have a qualified professional check quantities, project specifications, applicable standards, approved drawings and local rates before committing funds or work. The app does not design structures, certify concrete strength, specify reinforcement or verify regulatory compliance. Keep whole-building cost estimates separate from their component costs.
+
+[MIT licence](LICENSE) · [Security](SECURITY.md) · [Changes](CHANGELOG.md)

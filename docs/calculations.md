@@ -1,0 +1,26 @@
+# Calculation notes and hand checks
+
+The examples below exercise estimating assumptions. The default rates, bulk density, dry factors, bend geometry, mixture and waste are illustrative. They are not a regional price schedule or a design specification. Check the [engine](../src/engine.ts) and [reference tests](../tests/engine.test.ts) together.
+
+## Basis
+
+Distances are in metres, with small dimensions entered in millimetres. One foot equals 0.3048 m, an inch is 25.4 mm, a pound is 0.45359237 kg and a UK gallon is 4.54609 L. Area and volume conversions use the square and cube of the length factor. Imperial mode changes display and input units. Prices stay per labelled base unit. Calculations retain fractional quantities until the line amount is rounded to paise. Display quantities are rounded. Buy bags and packs according to actual supply sizes.
+
+| Tool | Method | Hand check |
+| --- | --- | --- |
+| Cost | Floor area × identical floors × INR/ft² × (1 + contingency/100). BOQ prices the equivalent area including contingency. | 92.90304 m² = 1,000 ft². At ₹1,900/ft² plus 10%, one floor costs ₹20,90,000. |
+| Concrete | Wet volume × 1.54 × waste multiplier, split by volume. Cement bags = cement m³ × 1,440 / 50. | 3 m³ wet × 1.54 / 5.5 = 0.84 m³ cement at zero waste. |
+| Brickwork | Divide wall volume by module volume. Add joint thickness once on each brick axis. Subtract solid volume at unrounded count. Multiply residual by 1.33 and split into cement and sand. Apply waste, then round bricks up. | 1 m³ with 190 × 90 × 90 mm bricks and 10 mm joints gives 500 bricks and 0.2305 m³ wet mortar at zero waste. |
+| Steel | Mass = π × (diameter in metres / 2)² × length × count × 7,850 kg/m³. | 1 m of 12 mm bar ≈ 0.887814 kg. |
+| Bar schedule | Add straight lengths between tangencies to arc lengths. Arc = centreline radius × angle in radians. Use one common radius per mark. | 5 m straight and 180° total at 40 mm radius gives 5 + 0.04π ≈ 5.125664 m per bar. |
+| Stirrup | Use the same arc method, including hook arcs in the total angle and tails in straight segments. | 1,200 mm straight plus 540° at 24 mm radius adds 72π mm, giving 1.426195 m in total. |
+| Plaster | Area × thickness × 1.33 × waste multiplier. Split dry volume by ratio. | 100 m² at 12 mm gives 1.2 m³ wet. At 1 to 4 and zero waste, sand = 1.2768 m³. |
+| Paint | Net area × coats / coverage per coat × waste multiplier. | 100 m² × 2 / 10 m² per litre with 5% extra yields 21 L. |
+| Fall | Drop = horizontal run × grade / 100. Angle = arctan(grade / 100). | 10 m at 2% falls 200 mm. |
+
+## Before relying on an estimate
+
+- Deduct openings and measure the actual surfaces. Brick bonds, frogs, mortar compression, substrate condition, primer, stock lengths and cutting losses can affect quantities.
+- Use qualified, approved details for bend radius, hooks, anchorage, laps, clear cover and bar shape. Do not enter outside dimensions as centreline lengths. The drawing in the interface is schematic. The app does not check bar geometry, minimum radii, member strength or drainage suitability.
+- Review quotations for freight, labour, taxes and scope. Avoid counting a composite building rate alongside the same materials. A zero rate explicitly prices a line at zero.
+- Check the current project standards with the [Bureau of Indian Standards](https://www.bis.gov.in/). The [IS 2502 preview](https://www.services.bis.gov.in/tmp/SR2502.pdf) illustrates why the scope of a detailing standard matters. This tool does not implement a code compliance check.
