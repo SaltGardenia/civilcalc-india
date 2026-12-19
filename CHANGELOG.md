@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0-rc.1
+
+- Enter a wall width and height in Brickwork, Paint or Plaster and deduct up to 20 groups of rectangular openings. The diagram shows area proportions. It does not place the openings.
+- Save the measurement breakdown with each BOQ line and retain it in print, Excel and version 1 backups. Existing manual area entries still work.
+- Check fit, overlap, reveals, applicable measurement rules and the number of faces separately. This preview is for testing with synthetic measurements.
+
 ## 1.2.1
 
 - Update the calculator, repository links, review notes and issue templates for the move to homeauraconstruction.

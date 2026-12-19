@@ -6,6 +6,10 @@
 
 The gap to investigate is estimation during a site visit where the user has a phone, tape measurements, a local quotation and an unreliable connection. Those project descriptions do not establish a comparable offline, manual workflow combining Indian pricing, a visible calculation basis and bar marks. This is a hypothesis to test with estimators. No adoption is implied.
 
+## Testing for v1.3.0
+
+The release candidate covers rectangular wall openings, repeated windows and a saved measurement breakdown. Compare one wall by hand, then check the same dimensions in feet. Before release, check the mobile layout and confirm that a saved line remains readable after restoring a backup. Track field feedback separately from the automated checks.
+
 ## Priorities
 
 1. **Calculation review** — [#4](https://github.com/homeauraconstruction/civilcalc-india/issues/4). Compare against hand estimates from independent practitioners. Publish synthetic cases, explain discrepancies and address serious errors before promoting the tool.

@@ -2,6 +2,16 @@
 
 The examples below exercise estimating assumptions. The default rates, bulk density, dry factors, bend geometry, mixture and waste are illustrative. They are not a regional price schedule or a design specification. Check the [engine](../src/engine.ts) and [reference tests](../tests/engine.test.ts) together.
 
+## Wall openings in the 1.3 preview
+
+One rectangle represents one wall face. Gross area = width × height. Subtract the sum of count × opening width × opening height for all groups. The app converts feet to metres before multiplying and uses 12 significant digits for the net area. The diagram compares proportions only.
+
+For a 6 m × 3 m wall, deduct one 1 m × 2.1 m door and two 1.2 m × 1 m windows. The net area is 18 − 2.1 − 2.4 = 13.5 m². Two coats at 10 m²/L with 5% waste require 13.5 × 2 ÷ 10 × 1.05 = 2.835 L. At 12 mm, the wet plaster volume on that face is 0.162 m³. For brickwork, apply wall thickness once.
+
+Each side must be between 1 mm and 10,000 m. Enter whole counts from 1 to 10,000 per group. Individual openings must fit the wall dimensions and at least 1 mm² must remain. No positions are recorded. Verify that all openings actually fit together without overlap. Full deductions exclude returns, reveals, soffits and any contract-specific exceptions for small openings. Use manual net area when different measurement rules apply.
+
+[Review the calculation](../src/wall.ts) and [check the tests](../tests/wall.test.ts). The independent review is open.
+
 ## Basis
 
 Distances are in metres, with small dimensions entered in millimetres. One foot equals 0.3048 m, an inch is 25.4 mm, a pound is 0.45359237 kg and a UK gallon is 4.54609 L. Area and volume conversions use the square and cube of the length factor. Imperial mode changes display and input units. Prices stay per labelled base unit. Calculations retain fractional quantities until the line amount is rounded to paise. Display quantities are rounded. Buy bags and packs according to actual supply sizes.
