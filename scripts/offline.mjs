@@ -12,7 +12,7 @@ for(const key of await caches.keys())if(key.startsWith(new URL(self.registration
 await self.clients.claim()
 })()))
 self.addEventListener('fetch',e=>{
-if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith(caches.open(name).then(async cache=>await cache.match(e.request,{ignoreSearch:true})||fetch(e.request)))
+if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith(caches.open(name).then(async cache=>await cache.match(e.request,{ignoreSearch:true,ignoreVary:true})||fetch(e.request)))
 })
 `,
 );

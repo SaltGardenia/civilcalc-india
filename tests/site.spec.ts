@@ -1,0 +1,94 @@
+import { test, expect } from "@playwright/test";
+import { unzipSync, strFromU8 } from "fflate";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { tools } from "../src/engine.ts";
+test("all calculators, schedule, saved rates and exports", async ({ page }) => {
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await expect(page.locator(".number")).toHaveText("3 m³");
+  if (!process.env.CI)
+    await page.screenshot({ path: "docs/dashboard.png", fullPage: true });
+  await button("Imperial").click();
+  await expect(page.locator(".number")).toHaveText("105.944 ft³");
+  await button("Metric").click();
+  await page.getByLabel("Width", { exact: true }).fill("0");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await button("Reset").click();
+  await button("Material rates").click();
+  await page.getByLabel("Paint", { exact: true }).fill("100");
+  await button("Save rates").click();
+  for (const [key, t] of Object.entries(tools)) {
+    await button(t.title).click();
+    await expect(page.locator(".number")).not.toHaveText("—");
+    await page.getByText("Formula & assumptions").click();
+    await page
+      .getByPlaceholder("Optional")
+      .fill(key === "bbs" ? "B-01" : "=" + key + " & <1>");
+    await button("Add to BOQ").click();
+    await expect(button("Added to BOQ")).toBeVisible();
+  }
+  await page.reload();
+  await button("BOQ (9)").click();
+  await expect(page.locator(".entry")).toHaveCount(9);
+  await expect(
+    page.locator(".entry").filter({ hasText: "B-01" }),
+  ).toContainText("51.257 m total");
+  await expect(
+    page.locator(".entry").filter({ hasText: "=paint" }),
+  ).toContainText("₹2,100");
+  const waiting = page.waitForEvent("download");
+  await button("Excel").click();
+  const file = await waiting;
+  await file.saveAs("test-results/estimate.xlsx");
+  const xml = strFromU8(
+    unzipSync(await readFile(await file.path()))["xl/worksheets/sheet1.xml"],
+  );
+  expect(xml).toContain("=paint &amp; &lt;1&gt;");
+  expect(xml).toContain("<v>2100</v>");
+  expect(xml).not.toContain("<f>");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByText("CivilCalc India · Site estimate")).toBeVisible();
+  await expect(page.locator("nav")).toBeHidden();
+  const bytes = await page.pdf({
+    path: "test-results/estimate.pdf",
+    format: "A4",
+  });
+  expect(bytes.length).toBeGreaterThan(10000);
+  await page.emulateMedia({ media: "screen" });
+  await button("Remove B-01").click();
+  await expect(page.locator(".entry")).toHaveCount(8);
+});
+test("mobile, dark theme and offline reload", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.getByLabel("Toggle theme").click();
+  page.on("requestfailed", (req) => console.log(req.url(), req.failure()));
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator(".dark")).toBeVisible();
+  if (!process.env.CI)
+    await page.screenshot({ path: "docs/mobile.png", fullPage: true });
+  for (const t of [
+    ...Object.values(tools).map((t) => t.title),
+    "Material rates",
+    "Bill of quantities",
+  ]) {
+    await page.getByLabel("Menu", { exact: true }).click();
+    await page.locator("nav button").filter({ hasText: t }).first().click();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
+  }
+});
+test("standalone build runs without network", async ({ page, context }) => {
+  page.on("requestfailed", (req) => console.log(req.url(), req.failure()));
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(resolve("dist/CivilCalc-India.html")).href);
+  await expect(page.locator(".number")).toHaveText("3 m³");
+});
