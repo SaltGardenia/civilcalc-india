@@ -1,5 +1,11 @@
 import { zipSync, strToU8 } from "fflate";
-import { tools, schedule, quantities, type Entry } from "./engine.ts";
+import {
+  tools,
+  schedule,
+  quantities,
+  costSummary,
+  type Entry,
+} from "./engine.ts";
 export const disclaimer =
   "Preliminary estimate only. Verify quantities, rates and detailing independently before purchase or construction.";
 const escapeXml = (s: string) =>
@@ -43,20 +49,11 @@ export function workbook(entries: Entry[], project: string) {
       ]);
     }
   }
-  rows.push(
-    [
-      "Grand total",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "INR",
-      Math.round(entries.reduce((a, e) => a + e.total, 0) * 100) / 100,
-    ],
-    [],
-  );
+  const costs = costSummary(entries);
+  if (costs.warning) rows.push([costs.warning]);
+  for (const row of costs.rows)
+    rows.push([row.label, "", "", "", "", "", "", "INR", row.amount]);
+  rows.push([]);
   const bars = schedule(entries);
   if (bars.length) {
     rows.push(

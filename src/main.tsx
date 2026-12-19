@@ -44,6 +44,7 @@ import {
   type Entry,
   schedule,
   quantities,
+  costSummary,
   arcMm,
   type Bend,
 } from "./engine.ts";
@@ -206,7 +207,7 @@ function App() {
     name("");
     save(true);
   }
-  const sum = entries.reduce((a, e) => a + e.total, 0);
+  const costs = costSummary(entries);
   const bars = schedule(entries),
     totals = quantities(entries);
   const materials = Object.keys(rates) as Material[];
@@ -690,8 +691,7 @@ function App() {
                   }}
                 />
                 <p className="my-4">
-                  Metric quantities · INR · {entries.length} items. Check for
-                  overlapping costs before using the total.
+                  Metric quantities · INR · {entries.length} items
                 </p>
                 {!entries.length && (
                   <button className="rates" onClick={() => go("concrete")}>
@@ -734,9 +734,20 @@ function App() {
                     ))}
                   </section>
                 ))}
-                <div className="total">
-                  Grand total<strong>{money(sum)}</strong>
-                </div>
+                <section className="break-inside-avoid">
+                  {costs.warning && (
+                    <div className="note" role="note">
+                      <Info />
+                      {costs.warning}
+                    </div>
+                  )}
+                  {costs.rows.map((row) => (
+                    <div key={row.label} className="total">
+                      {row.label}
+                      <strong>{money(row.amount)}</strong>
+                    </div>
+                  ))}
+                </section>
                 {bars.length > 0 && (
                   <section className="mt-6">
                     <h2>Bar bending schedule</h2>

@@ -349,6 +349,39 @@ export function schedule(entries: Entry[]) {
   );
 }
 
+// A built-up area rate may include some or all of the individual materials.
+// Never infer a combined budget from both scopes. Sum the saved line amounts in paise.
+export function costSummary(entries: Entry[]) {
+  let composite = 0,
+    materials = 0,
+    hasComposite = false,
+    hasMaterials = false;
+  for (const e of entries) {
+    for (const line of e.lines) {
+      const paise = Math.round(line.amount * 100);
+      if (line.material === "Construction") {
+        hasComposite = true;
+        composite += paise;
+      } else {
+        hasMaterials = true;
+        materials += paise;
+      }
+    }
+  }
+  if (hasComposite && hasMaterials)
+    return {
+      warning:
+        "The area rate may already include these materials. Check the scope of each estimate before combining costs.",
+      rows: [
+        { label: "Area estimate", amount: composite / 100 },
+        { label: "Materials only", amount: materials / 100 },
+      ],
+    };
+  return {
+    warning: "",
+    rows: [{ label: "Grand total", amount: (composite + materials) / 100 }],
+  };
+}
 export function quantities(entries: Entry[]) {
   const totals = new Map<Material, number>();
   for (const e of entries)

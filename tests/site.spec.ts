@@ -174,6 +174,9 @@ test("all calculators, schedule, saved rates and exports", async ({ page }) => {
   await page.reload();
   await button("BOQ (9)").click();
   await expect(page.locator(".entry")).toHaveCount(9);
+  await expect(page.locator(".total")).toHaveCount(2);
+  await expect(page.getByText("Grand total")).toHaveCount(0);
+  await expect(page.getByRole("note")).toContainText("may already include");
   await expect(page.locator("tbody tr")).toHaveCount(2);
   await expect(page.locator("tbody tr").first().locator("td")).toHaveText([
     "B-01",
@@ -200,9 +203,13 @@ test("all calculators, schedule, saved rates and exports", async ({ page }) => {
   expect(xml).toContain("<v>2100</v>");
   expect(xml).toContain("Diameter (mm)");
   expect(xml).toContain("Material totals");
+  expect(xml).toContain("Area estimate");
+  expect(xml).toContain("Materials only");
+  expect(xml).not.toContain("Grand total");
   expect(xml).not.toContain("<f>");
   await page.emulateMedia({ media: "print" });
   await expect(page.getByText("CivilCalc India · Site estimate")).toBeVisible();
+  await expect(page.getByText("Materials only")).toBeVisible();
   await expect(page.locator("nav")).toBeHidden();
   const bytes = await page.pdf({
     path: "test-results/estimate.pdf",

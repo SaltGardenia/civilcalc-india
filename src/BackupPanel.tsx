@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Download, FolderOpen } from "lucide-react";
 import { backup, parseBackup, maxBytes, type Project } from "./backup";
+import { costSummary } from "./engine.ts";
 export function BackupPanel({
   current,
   restore,
@@ -89,11 +90,14 @@ export function BackupPanel({
         >
           <h2>Restore preview</h2>
           <strong>
-            {preview.project || "Untitled"} · {preview.entries.length} items · ₹
-            {preview.entries
-              .reduce((a, e) => a + e.total, 0)
-              .toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+            {preview.project || "Untitled"} · {preview.entries.length} items
           </strong>
+          {costSummary(preview.entries).rows.map((row) => (
+            <p key={row.label}>
+              {row.label} · ₹
+              {row.amount.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+            </p>
+          ))}
           <p className="my-2">
             This replaces the current BOQ, saved rates and unsaved inputs on
             this device. Back up your existing work first. Only restore files
