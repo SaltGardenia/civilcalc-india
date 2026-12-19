@@ -503,6 +503,36 @@ small {
     padding: 14px;
   }
 }
+.app a {
+  color: var(--blue);
+  font-weight: 600;
+}
+.app a:hover {
+  text-decoration: underline;
+}
+.links {
+  font-size: 13px;
+}
+.examples {
+  max-width: 900px;
+}
+.examples a[aria-current] {
+  border: 1px solid var(--border);
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+  background: var(--surface);
+}
+.examples a[aria-current="page"] {
+  background: #205ed9;
+  color: white;
+}
+.examples [lang="hi"] {
+  line-height: 1.7;
+}
+.examples dl small {
+  font-size: 14px;
+}
 @media print {
   .noPrint,
   aside,

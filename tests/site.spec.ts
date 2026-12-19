@@ -4,6 +4,33 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { tools } from "../src/engine.ts";
+test("example links preserve work and use the same result with Hindi labels", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Width", { exact: true }).fill("8");
+  await page.getByText("Try a worked example", { exact: false }).click();
+  await page.getByText("Reveal calculation").click();
+  await expect(page.getByTestId("answer")).toHaveText("3 m³");
+  await page.getByText("Show draft labels", { exact: false }).click();
+  await expect(page.getByText("चौड़ाई", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("answer")).toHaveText("3 m³");
+  await page.getByText("Back to calculators").click();
+  await expect(page.locator(".number")).toHaveText("6 m³");
+  await page.goto("/#examples/bbs");
+  await page.reload();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByText("Reveal calculation").click();
+  await expect(page.getByTestId("answer")).toHaveText("1.251327 m");
+  await expect(page.getByText("दूसरा मोड़")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  if (!process.env.CI)
+    await page.screenshot({ path: "docs/example.png", fullPage: true });
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByTestId("answer")).toBeVisible();
+});
 test("offline backup, preview, cancellation and explicit restore", async ({
   page,
   context,

@@ -50,6 +50,7 @@ import {
 import { download, disclaimer } from "./export";
 import { Diagram } from "./Diagram";
 import { BackupPanel } from "./BackupPanel";
+import { Examples } from "./ReviewExamples";
 import "./style.css";
 const icons: Record<string, typeof Box> = {
   concrete: Box,
@@ -97,6 +98,16 @@ function read() {
   }
 }
 function App() {
+  const [hash, route] = useState(location.hash);
+  useEffect(() => {
+    function navigate() {
+      route(location.hash);
+      menu(false);
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
   const [data, set] = useState(read);
   const { prices, entries, project, dark, imp } = data;
   const [warning, warn] = useState(""),
@@ -202,6 +213,8 @@ function App() {
   const valid = Object.values(draft).every(
     (v) => v !== "" && +v >= 0 && +v <= 1e8,
   );
+  if (hash === "#examples" || hash.startsWith("#examples/"))
+    return <Examples id={hash.split("/")[1] ?? ""} key={hash} dark={dark} />;
   return (
     <div
       className={"app " + (dark ? "dark" : "")}
@@ -253,7 +266,11 @@ function App() {
             </section>
           ))}
         </nav>
-        <footer>v1.0.0 · Open source</footer>
+        <footer>
+          <a href="https://github.com/pky916575-afk/civilcalc-india">
+            v1.1.0 · Open source ↗
+          </a>
+        </footer>
       </aside>
       <main>
         <header className="noPrint">
@@ -789,6 +806,17 @@ function App() {
           <div className="note">
             <Info />
             {disclaimer} {tool && "Rates are illustrative until updated."}
+          </div>
+          <div className="links flex gap-5 flex-wrap noPrint">
+            <a href={"#examples/" + (tool ? key : "concrete")}>
+              Try a worked example →
+            </a>
+            <a href="https://github.com/pky916575-afk/civilcalc-india/issues/new/choose">
+              Report a problem
+            </a>
+            <a href="https://github.com/pky916575-afk/civilcalc-india/blob/main/CONTRIBUTING.md">
+              Contribute
+            </a>
           </div>
         </article>
       </main>
