@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Link2 } from "lucide-react";
 import { problems, example, hindi } from "./examples";
 import { tools } from "./engine";
+import { compareAnswer } from "./compare";
 const repo = "https://github.com/pky916575-afk/civilcalc-india";
 export function Examples({ id, dark }: { id: string; dark: boolean }) {
   const key = Object.hasOwn(problems, id) ? id : "concrete";
@@ -14,6 +15,15 @@ export function Examples({ id, dark }: { id: string; dark: boolean }) {
     }
   });
   const [revealed, reveal] = useState(false);
+  const [answer, enter] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
+  let comparison: ReturnType<typeof compareAnswer>,
+    error = "";
+  try {
+    comparison = compareAnswer(key, answer);
+  } catch (e) {
+    error = (e as Error).message;
+  }
   const [copied, copy] = useState("");
   const url =
     "https://pky916575-afk.github.io/civilcalc-india/#examples/" + key;
@@ -116,8 +126,35 @@ export function Examples({ id, dark }: { id: string; dark: boolean }) {
             </strong>
             {hi && <p lang="hi">{hindi[item.label]}</p>}
           </div>
+          <label className="mb-3 noPrint">
+            Your result (optional)
+            <div className="field">
+              <input
+                aria-label="Your result"
+                inputMode="decimal"
+                maxLength={32}
+                autoComplete="off"
+                value={answer}
+                placeholder="Enter your hand calculation"
+                onChange={(e) => {
+                  enter(e.target.value);
+                  setCopyStatus("");
+                }}
+              />
+              <span>{item.unit}</span>
+            </div>
+          </label>
+          {error && (
+            <p role="alert" className="my-2">
+              {error}
+            </p>
+          )}
           {!revealed ? (
-            <button className="primary" onClick={() => reveal(true)}>
+            <button
+              className="primary"
+              disabled={!!error}
+              onClick={() => reveal(true)}
+            >
               Reveal calculation <ArrowRight />
             </button>
           ) : (
@@ -134,8 +171,54 @@ export function Examples({ id, dark }: { id: string; dark: boolean }) {
               <div className="my-2">
                 {item.work} {item.unit}
               </div>
+              {comparison && (
+                <section
+                  className="my-4 p-3 rounded-lg wrap-anywhere"
+                  style={{ background: "var(--surface)" }}
+                  aria-live="polite"
+                >
+                  <p>
+                    Your result · {comparison.own} {item.unit}
+                  </p>
+                  <strong>{comparison.comparison}</strong>
+                  <p>
+                    Comparison uses six decimal places. Check assumptions and
+                    rounding separately.
+                  </p>
+                </section>
+              )}
               <p>{tools[key].formula}</p>
             </section>
+          )}
+          {revealed && comparison && (
+            <details className="noPrint">
+              <summary>Prepare a review note</summary>
+              <p>
+                This stays on your device. Copy it into the GitHub form and add
+                your own steps. Check for private information before posting.
+              </p>
+              <textarea
+                className="w-full text-sm my-3 p-3 border rounded-lg"
+                aria-label="Review note"
+                rows={7}
+                readOnly
+                value={comparison.summary}
+              />
+              <button
+                className="outline"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(comparison.summary);
+                    setCopyStatus("Note copied");
+                  } catch {
+                    setCopyStatus("Select the text above to copy it manually.");
+                  }
+                }}
+              >
+                Copy review note
+              </button>
+              <p role="status">{copyStatus}</p>
+            </details>
           )}
           <div className="flex justify-between flex-wrap gap-3 mt-6 noPrint">
             <a

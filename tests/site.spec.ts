@@ -4,6 +4,42 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { tools } from "../src/engine.ts";
+test("check a result privately and keep project data out of the review note", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "BOQ (0)" }).click();
+  await page.getByLabel("Project name").fill("Private example project");
+  await page.getByText("Try a worked example", { exact: false }).click();
+  await context.setOffline(true);
+  const input = page.getByLabel("Your result", { exact: true });
+  await input.fill("1,2");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await input.fill("2.75");
+  await expect(page.getByTestId("answer")).toHaveCount(0);
+  await page.getByText("Reveal calculation").click();
+  await expect(
+    page.getByText("0.25 m³ below the displayed result", { exact: true }),
+  ).toBeVisible();
+  await page.getByText("Prepare a review note").click();
+  const note = await page
+    .getByLabel("Review note", { exact: true })
+    .inputValue();
+  expect(note).toContain("2.75 m³");
+  expect(note).not.toContain("Private example project");
+  expect(page.url()).not.toContain("2.75");
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    "2.75",
+  );
+  await page.getByText("Next example", { exact: false }).click();
+  await expect(input).toHaveValue("");
+  await input.fill("20,90,000");
+  await page.getByText("Reveal calculation").click();
+  await expect(
+    page.getByText("Same to six decimal places", { exact: true }),
+  ).toBeVisible();
+});
 test("printable classroom example links to the correct calculation", async ({
   page,
 }) => {
@@ -76,6 +112,7 @@ test("example links preserve work and use the same result with Hindi labels", as
   await page.goto("/#examples/bbs");
   await page.reload();
   await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByLabel("Your result", { exact: true }).fill("1.25");
   await page.getByText("Reveal calculation").click();
   await expect(page.getByTestId("answer")).toHaveText("1.251327 m");
   await expect(page.getByText("दूसरा मोड़")).toBeVisible();
