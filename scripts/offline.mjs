@@ -1,6 +1,12 @@
 import { readFile, writeFile, readdir } from "node:fs/promises";
 const assets = (await readdir("dist/assets")).map((f) => "./assets/" + f);
-const files = ["./", "./index.html", ...assets];
+const files = [
+  "./",
+  "./index.html",
+  "./field-check.html",
+  "./check-example.svg",
+  ...assets,
+];
 const cache = "civilcalc-" + assets.join("|");
 await writeFile(
   "dist/sw.js",

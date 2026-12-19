@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Compare hand calculations in nine examples and copy a local review note that excludes saved project data. Halfway values now round consistently at six decimal places.
+- Separate area-based estimates from itemised materials in mixed bills of quantities, backup previews, print and Excel. Check earlier totals for costs that may have been counted twice.
+- Cache the A4 worksheet and QR code along with the web app. Announce the comparison unit to screen readers.
+- Retain version 1 JSON backups. Independent review of engineering assumptions and Hindi terms is still open. Use checked dimensions for preliminary estimates only.
+
 ## 1.2.0-rc.1
 
 - Enter a hand result before revealing any of the nine worked examples. Compare in the displayed units and copy a local review note without project data.

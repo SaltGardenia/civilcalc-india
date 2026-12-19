@@ -22,7 +22,7 @@ Enter an optional answer using the specified unit. For Indian rupee amounts the 
 
 For the mixed-radius example, entering 1.25 m gives a result 0.001327 m below the displayed calculation. Check whether your rounding explains the difference. Expand **Prepare a review note** and copy it into the comparison field on GitHub. Add your own steps separately, including how you obtained the result. The app does not save the number in project storage or include it in links.
 
-<img src="example.png" width="320" alt="Reviewed bar calculation showing a difference from a sample hand result">
+<img src="example.png" width="320" alt="Worked bar calculation showing a difference from a sample hand result">
 
 ## हिन्दी शब्दावली की समीक्षा
 

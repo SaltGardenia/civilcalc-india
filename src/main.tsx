@@ -269,7 +269,7 @@ function App() {
         </nav>
         <footer>
           <a href="https://github.com/pky916575-afk/civilcalc-india">
-            v1.2.0-rc.1 · Open source ↗
+            v1.2.0 · Open source ↗
           </a>
         </footer>
       </aside>

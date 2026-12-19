@@ -4,6 +4,30 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { tools } from "../src/engine.ts";
+test("worksheet and linked examples work after one online visit", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await page.goto("/field-check.html");
+  expect(
+    await page
+      .getByAltText("QR code for the worked example")
+      .evaluate((el) => (el instanceof HTMLImageElement ? el.naturalWidth : 0)),
+  ).toBeGreaterThan(0);
+  await page.goto("/#examples/bbs");
+  const input = page.getByLabel("Your result", { exact: true });
+  await expect(input).toHaveAccessibleDescription("m");
+  await input.fill("1.2513275");
+  await page.getByText("Reveal calculation").click();
+  await expect(
+    page.getByText("0.000001 m above the displayed result", { exact: true }),
+  ).toBeVisible();
+});
 test("check a result privately and keep project data out of the review note", async ({
   page,
   context,
@@ -287,4 +311,11 @@ test("standalone build runs without network", async ({ page, context }) => {
   await context.setOffline(true);
   await page.goto(pathToFileURL(resolve("dist/CivilCalc-India.html")).href);
   await expect(page.locator(".number")).toHaveText("3 m³");
+  await page.getByText("Try a worked example", { exact: false }).click();
+  await page.getByLabel("Your result", { exact: true }).fill("3");
+  await page.getByText("Reveal calculation").click();
+  await page.getByText("Prepare a review note").click();
+  await expect(page.getByLabel("Review note", { exact: true })).toHaveValue(
+    /CivilCalc India v1\.2\.0\n/,
+  );
 });
