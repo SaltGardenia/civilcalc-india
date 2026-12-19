@@ -33,6 +33,15 @@ test("all calculators, schedule, saved rates and exports", async ({ page }) => {
   await page.reload();
   await button("BOQ (9)").click();
   await expect(page.locator(".entry")).toHaveCount(9);
+  await expect(page.locator("tbody tr")).toHaveCount(2);
+  await expect(page.locator("tbody tr").first().locator("td")).toHaveText([
+    "B-01",
+    "12",
+    "10",
+    "5.126",
+    "51.257",
+    "45.506",
+  ]);
   await expect(
     page.locator(".entry").filter({ hasText: "B-01" }),
   ).toContainText("51.257 m total");
@@ -48,6 +57,8 @@ test("all calculators, schedule, saved rates and exports", async ({ page }) => {
   );
   expect(xml).toContain("=paint &amp; &lt;1&gt;");
   expect(xml).toContain("<v>2100</v>");
+  expect(xml).toContain("Diameter (mm)");
+  expect(xml).toContain("Material totals");
   expect(xml).not.toContain("<f>");
   await page.emulateMedia({ media: "print" });
   await expect(page.getByText("CivilCalc India · Site estimate")).toBeVisible();

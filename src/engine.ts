@@ -32,6 +32,7 @@ export function convert(unit: string, imperial: boolean): [string, number] {
 type Field = [string, string, number, string, number?, boolean?];
 type Values = Record<string, number>;
 type Result = {
+  bar?: { count: number; diameter: number };
   label: string;
   value: number;
   unit: string;
@@ -53,6 +54,7 @@ const bags = (volume: number) => (volume * 1440) / 50;
 export const weight = (d: number, length: number) =>
   Math.PI * (d / 2000) ** 2 * 7850 * length;
 const bars = (v: Values, cut: number): Result => ({
+  bar: { count: v.n, diameter: v.d },
   label: "Cut length per bar",
   value: cut,
   unit: "m",
@@ -298,3 +300,34 @@ export type Entry = ReturnType<typeof calculate> & {
   mark: string;
   inputs: string;
 };
+
+export function schedule(entries: Entry[]) {
+  return entries.flatMap((e) =>
+    e.bar
+      ? [
+          {
+            mark: e.mark,
+            diameter: e.bar.diameter,
+            count: e.bar.count,
+            cut: e.value,
+            length: e.value * e.bar.count,
+            kg: e.items.Steel!,
+          },
+        ]
+      : [],
+  );
+}
+
+export function quantities(entries: Entry[]) {
+  const totals = new Map<Material, number>();
+  for (const e of entries)
+    for (const line of e.lines) {
+      if (line.material === "Construction") continue;
+      totals.set(line.material, (totals.get(line.material) ?? 0) + line.qty);
+    }
+  return Array.from(totals, ([material, qty]) => ({
+    material,
+    qty,
+    unit: units[material],
+  }));
+}

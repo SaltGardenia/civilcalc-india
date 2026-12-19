@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from "fflate";
-import { tools, type Entry } from "./engine.ts";
+import { tools, schedule, quantities, type Entry } from "./engine.ts";
 export const disclaimer =
   "Preliminary estimate only. Verify quantities, rates and detailing independently before purchase or construction.";
 const escapeXml = (s: string) =>
@@ -56,8 +56,19 @@ export function workbook(entries: Entry[], project: string) {
       Math.round(entries.reduce((a, e) => a + e.total, 0) * 100) / 100,
     ],
     [],
-    ["Calculation notes"],
   );
+  const bars = schedule(entries);
+  if (bars.length) {
+    rows.push(
+      ["Bar bending schedule"],
+      ["Mark", "Diameter (mm)", "Count", "Cut (m)", "Total (m)", "Mass (kg)"],
+    );
+    for (const b of bars)
+      rows.push([b.mark, b.diameter, b.count, b.cut, b.length, b.kg]);
+  }
+  rows.push([], ["Material totals"], ["Material", "Quantity", "Unit"]);
+  for (const t of quantities(entries)) rows.push([t.material, t.qty, t.unit]);
+  rows.push([], ["Calculation notes"]);
   for (const key of new Set(entries.map((e) => e.key)))
     rows.push([tools[key].title, tools[key].formula]);
   const body = rows

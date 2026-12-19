@@ -42,6 +42,8 @@ import {
   units,
   type Material,
   type Entry,
+  schedule,
+  quantities,
 } from "./engine.ts";
 import { download, disclaimer } from "./export";
 import { Diagram } from "./Diagram";
@@ -167,6 +169,8 @@ function App() {
     save(true);
   }
   const sum = entries.reduce((a, e) => a + e.total, 0);
+  const bars = schedule(entries),
+    totals = quantities(entries);
   const materials = Object.keys(rates) as Material[];
   const valid = Object.values(draft).every(
     (v) => v !== "" && +v >= 0 && +v <= 1e8,
@@ -584,6 +588,69 @@ function App() {
                 <div className="total">
                   Grand total<strong>{money(sum)}</strong>
                 </div>
+                {bars.length > 0 && (
+                  <section className="mt-6">
+                    <h2>Bar bending schedule</h2>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-sm">
+                        <thead>
+                          <tr>
+                            {[
+                              "Mark",
+                              "Ø mm",
+                              "Count",
+                              "Cut (m)",
+                              "Total (m)",
+                              "Mass (kg)",
+                            ].map((s) => (
+                              <th className="p-2 whitespace-nowrap" key={s}>
+                                {s}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {bars.map((b, i) => (
+                            <tr key={i}>
+                              {[
+                                b.mark,
+                                b.diameter,
+                                b.count,
+                                b.cut,
+                                b.length,
+                                b.kg,
+                              ].map((v, j) => (
+                                <td className="p-2 wrap-anywhere" key={j}>
+                                  {typeof v === "string" ? v : fmt(v)}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                )}
+                {totals.length > 0 && (
+                  <section className="mt-6">
+                    <h2>Material totals</h2>
+                    {totals.map((t) => (
+                      <div
+                        className="flex justify-between mb-2"
+                        key={t.material}
+                      >
+                        <span>{t.material}</span>
+                        <strong>
+                          {fmt(t.qty)} {t.unit}
+                        </strong>
+                      </div>
+                    ))}
+                    <p>
+                      Combined across saved items before pack rounding. Excludes
+                      composite construction rates.
+                    </p>
+                  </section>
+                )}
               </div>
             </>
           )}
