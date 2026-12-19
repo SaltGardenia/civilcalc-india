@@ -5,43 +5,69 @@ export function readAnswer(input: string, unit: string) {
   if (!value) return undefined;
   const decimal =
     /^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d+)?$/;
-  const n = Number(value.replaceAll(",", ""));
+  const normalized = value.replaceAll(",", "");
+  const [whole, fraction = ""] = normalized.split(".");
+  // Check the original digits before Number can erase a small fractional part.
   if (
     !decimal.test(value) ||
-    !Number.isFinite(n) ||
-    n > 1e12 ||
-    (unit === "pcs" && !Number.isInteger(n))
+    Number(whole) > 1e12 ||
+    ((unit === "pcs" || Number(whole) === 1e12) && /[1-9]/.test(fraction))
   )
     throw Error(
       unit === "pcs"
         ? "Use a whole number of bricks, from 0 to 1 trillion."
         : "Enter a number from 0 to 1 trillion, using a dot for decimals.",
     );
-  return n;
+  return Number(normalized);
+}
+// Keep decimal ties exact, including for large INR values. Results are nonnegative.
+const scale = 1_000_000n;
+function millionths(decimal: string) {
+  const [whole, fraction = ""] = decimal.split(".");
+  return (
+    BigInt(whole) * scale +
+    BigInt(fraction.padEnd(6, "0").slice(0, 6)) +
+    (fraction[6] >= "5" ? 1n : 0n)
+  );
+}
+function display(magnitude: bigint) {
+  const fraction = (magnitude % scale)
+    .toString()
+    .padStart(6, "0")
+    .replace(/0+$/, "");
+  return (
+    (magnitude / scale).toLocaleString("en-IN") +
+    (fraction ? "." + fraction : "")
+  );
 }
 export function compareAnswer(key: string, input: string) {
   const item = example(key);
   const own = readAnswer(input, item.unit);
   if (own === undefined) return;
   // Match the six-decimal example display, without introducing an engineering tolerance.
-  const answer = Number(item.answer.toFixed(6));
-  const difference = Number((Number(own.toFixed(6)) - answer).toFixed(6));
-  const format = (n: number) =>
-    n.toLocaleString("en-IN", { maximumFractionDigits: 6 }) + " " + item.unit;
+  const entered = input.trim().replaceAll(",", "");
+  const answer = millionths(
+    item.answer.toLocaleString("en-US", {
+      useGrouping: false,
+      maximumFractionDigits: 6,
+    }),
+  );
+  const difference = millionths(entered) - answer;
+  const format = (n: bigint) => display(n) + " " + item.unit;
   const comparison =
-    difference === 0
+    difference === 0n
       ? "Same to six decimal places"
-      : format(Math.abs(difference)) +
-        (difference > 0 ? " above" : " below") +
+      : format(difference < 0n ? -difference : difference) +
+        (difference > 0n ? " above" : " below") +
         " the displayed result";
   const summary = [
-    tools[key].title + " · CivilCalc India v1.2.0-rc.1",
+    tools[key].title + " · CivilCalc India v1.2.0",
     "https://pky916575-afk.github.io/civilcalc-india/#examples/" + key,
     ...item.fields.map(([label, v]) => label + " = " + v),
-    "Entered value = " + own + " " + item.unit,
+    "Entered value = " + entered + " " + item.unit,
     "Displayed result = " + format(answer),
     "Comparison = " + comparison,
     "Generated comparison only. Include the original steps and rounding when reporting a check.",
   ].join("\n");
-  return { own, comparison, summary };
+  return { own: entered, comparison, summary };
 }

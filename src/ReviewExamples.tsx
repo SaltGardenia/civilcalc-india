@@ -131,6 +131,7 @@ export function Examples({ id, dark }: { id: string; dark: boolean }) {
             <div className="field">
               <input
                 aria-label="Your result"
+                aria-describedby="review-unit"
                 inputMode="decimal"
                 maxLength={32}
                 autoComplete="off"
@@ -141,7 +142,7 @@ export function Examples({ id, dark }: { id: string; dark: boolean }) {
                   setCopyStatus("");
                 }}
               />
-              <span>{item.unit}</span>
+              <span id="review-unit">{item.unit}</span>
             </div>
           </label>
           {error && (
@@ -177,7 +178,7 @@ export function Examples({ id, dark }: { id: string; dark: boolean }) {
                   style={{ background: "var(--surface)" }}
                   aria-live="polite"
                 >
-                  <p>
+                  <p className="wrap-anywhere">
                     Your result · {comparison.own} {item.unit}
                   </p>
                   <strong>{comparison.comparison}</strong>
