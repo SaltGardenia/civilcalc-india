@@ -10,7 +10,7 @@ Estimate materials on site, review the arithmetic and prepare a priced bill of q
 
 1. Open Concrete. A 5 m × 4 m × 150 mm slab has a wet volume of 3 m³. Expand **Formula & assumptions** to inspect the allowances.
 2. Set wastage to zero. With the example 1 : 1.5 : 3 mixture, expect 24.192 bags of cement (50 kg each), 1.26 m³ of sand and 2.52 m³ of stone.
-3. Replace the illustrative rates with your supplier quotes. Name the slab and choose **Add to BOQ**. Repeat for other work items. Each entry keeps the rates used when it was added.
+3. Replace the illustrative rates with your supplier quotes. Name the slab and choose **Add to BOQ**. Repeat for other work items. Each entry keeps the rates used when it was added. The BOQ combines material quantities and lists cuts, counts, diameters and weights by bar mark.
 4. In **Bill of quantities**, name the project and select **Excel** for an XLSX workbook. For PDF, select **Print / PDF** and choose Save as PDF in the print dialogue.
 
 ## What you can estimate
@@ -65,4 +65,5 @@ React, TypeScript, Tailwind CSS and Vite power the app. [The calculation module]
 
 Use only for preliminary estimates. Have a qualified professional check quantities, project specifications, applicable standards, approved drawings and local rates before committing funds or work. The app does not design structures, certify concrete strength, specify reinforcement or verify regulatory compliance. Keep whole-building cost estimates separate from their component costs.
 
-[MIT licence](LICENSE) · [Security](SECURITY.md) · [Changes](CHANGELOG.md)
+[Roadmap and comparison](docs/roadmap.md) · [MIT licence](LICENSE) · [Security](SECURITY.md) · [Changes](CHANGELOG.md)
+
