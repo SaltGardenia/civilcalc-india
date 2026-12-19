@@ -1,0 +1,607 @@
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Layers,
+  Calculator,
+  Box,
+  BrickWall,
+  Weight,
+  TableProperties,
+  SquareDashed,
+  PanelsTopLeft,
+  PaintRoller,
+  TriangleRight,
+  ClipboardList,
+  SlidersHorizontal,
+  Moon,
+  Sun,
+  Menu,
+  X,
+  RotateCcw,
+  Plus,
+  Trash2,
+  FileSpreadsheet,
+  Printer,
+  Info,
+  ArrowRight,
+  IndianRupee,
+  BookOpen,
+  ChevronRight,
+  Package,
+  Mountain,
+  Grip,
+  CloudOff,
+  Check,
+} from "lucide-react";
+import {
+  calculate,
+  defaults,
+  convert,
+  tools,
+  rates,
+  units,
+  type Material,
+  type Entry,
+} from "./engine.ts";
+import { download, disclaimer } from "./export";
+import { Diagram } from "./Diagram";
+import "./style.css";
+const icons: Record<string, typeof Box> = {
+  concrete: Box,
+  cost: Calculator,
+  brick: BrickWall,
+  steel: Weight,
+  bbs: TableProperties,
+  stirrup: SquareDashed,
+  plaster: PanelsTopLeft,
+  paint: PaintRoller,
+  slope: TriangleRight,
+  boq: ClipboardList,
+  rates: SlidersHorizontal,
+};
+const groups = [
+  ["Estimation", "cost", "concrete", "brick"],
+  ["Reinforcement", "steel", "bbs", "stirrup"],
+  ["Finishing & site", "plaster", "paint", "slope"],
+  ["Project", "boq", "rates"],
+];
+const title = (k: string) =>
+  tools[k]?.title ?? (k === "rates" ? "Material rates" : "Bill of quantities");
+const fmt = (n: number, digits = 3) =>
+  n > 0 && n < 0.001
+    ? n.toPrecision(3)
+    : n.toLocaleString("en-IN", { maximumFractionDigits: digits });
+const money = (n: number) => "₹" + fmt(n, 2);
+const errorStorage =
+  "Browser storage unavailable. Export your work before closing.";
+const initial = {
+  prices: rates,
+  entries: [] as Entry[],
+  project: "Site estimate",
+  dark: false,
+  imp: false,
+};
+function read() {
+  try {
+    return {
+      ...initial,
+      ...JSON.parse(localStorage.getItem("civilcalc-v1") || "{}"),
+    } as typeof initial;
+  } catch {
+    return initial;
+  }
+}
+function App() {
+  const [data, set] = useState(read);
+  const { prices, entries, project, dark, imp } = data;
+  const [warning, warn] = useState(""),
+    [key, select] = useState("concrete"),
+    [open, menu] = useState(false),
+    [mark, name] = useState(""),
+    [saved, save] = useState(false);
+  const [fields, change] = useState<Record<string, Record<string, string>>>({});
+  const [draft, edit] = useState<Record<string, string>>({});
+  const [online, network] = useState(navigator.onLine);
+  useEffect(() => {
+    try {
+      localStorage.setItem("civilcalc-v1", JSON.stringify(data));
+    } catch {
+      warn(errorStorage);
+    }
+  }, [data]);
+  useEffect(() => {
+    function update() {
+      network(navigator.onLine);
+    }
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  function go(k: string) {
+    select(k);
+    menu(false);
+    save(false);
+    name("");
+    window.scrollTo(0, 0);
+  }
+  const tool = tools[key],
+    Icon = icons[key];
+  const current = fields[key] || {};
+  const values = tool ? defaults(key) : {};
+  for (const [id] of tool?.fields || [])
+    if (id in current)
+      values[id] = current[id] === "" ? NaN : Number(current[id]);
+  let r: ReturnType<typeof calculate> | undefined,
+    error = "";
+  try {
+    if (tool) r = calculate(key, values, prices);
+  } catch (e) {
+    error = (e as Error).message;
+  }
+  const show = (v: number, u: string) => {
+    const [unit, f] = convert(u, imp);
+    return fmt(v * f) + " " + unit;
+  };
+  const dims =
+    tool?.fields.map(([id, , , unit]) => show(values[id], unit)) ?? [];
+  function add() {
+    if (!r) return;
+    const inputs = tool.fields
+      .map(
+        ([id, label, , unit]) => label + " " + fmt(values[id], 6) + " " + unit,
+      )
+      .join(" · ");
+    let next = entries.length + 1;
+    while (entries.some((e) => e.mark === "Item " + next)) next++;
+    set({
+      ...data,
+      entries: [
+        ...entries,
+        { ...r, inputs, key, mark: mark.trim() || "Item " + next },
+      ],
+    });
+    name("");
+    save(true);
+  }
+  const sum = entries.reduce((a, e) => a + e.total, 0);
+  const materials = Object.keys(rates) as Material[];
+  const valid = Object.values(draft).every(
+    (v) => v !== "" && +v >= 0 && +v <= 1e8,
+  );
+  return (
+    <div
+      className={"app " + (dark ? "dark" : "")}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") menu(false);
+      }}
+    >
+      {open && (
+        <button
+          className="scrim"
+          aria-label="Close navigation"
+          onClick={() => menu(false)}
+        />
+      )}
+      <aside className={open ? "open" : ""}>
+        <div className="brand">
+          <span>
+            <Layers size={25} />
+          </span>
+          CivilCalc <b>India</b>
+          <button
+            className="mobile ml-auto"
+            onClick={() => menu(false)}
+            aria-label="Close"
+          >
+            <X />
+          </button>
+        </div>
+        <nav>
+          {groups.map(([group, ...keys]) => (
+            <section key={group}>
+              <h3>{group}</h3>
+              {keys.map((k) => {
+                const I = icons[k];
+                return (
+                  <button
+                    key={k}
+                    aria-current={key === k ? "page" : undefined}
+                    onClick={() => go(k)}
+                  >
+                    <I />
+                    {title(k)}
+                    {k === "boq" && (
+                      <small className="badge">{entries.length}</small>
+                    )}
+                  </button>
+                );
+              })}
+            </section>
+          ))}
+        </nav>
+        <footer>v1.0.0 · Open source</footer>
+      </aside>
+      <main>
+        <header className="noPrint">
+          <button
+            className="mobile"
+            aria-label="Menu"
+            onClick={() => menu(true)}
+          >
+            <Menu />
+          </button>
+          <span className="crumb">
+            Workspace <ChevronRight size={14} /> <strong>{title(key)}</strong>
+          </span>
+          <strong className="mobile">CivilCalc India</strong>
+          {!online && <CloudOff aria-label="Offline" />}
+          <div className="switch ml-auto">
+            {["Metric", "Imperial"].map((u, i) => (
+              <button
+                key={u}
+                aria-pressed={imp === !!i}
+                onClick={() => set({ ...data, imp: !!i })}
+              >
+                {u}
+              </button>
+            ))}
+          </div>
+          <button
+            className="theme"
+            aria-label="Toggle theme"
+            onClick={() => set({ ...data, dark: !dark })}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
+          <button className="outline quick" onClick={() => go("boq")}>
+            <ClipboardList />
+            BOQ ({entries.length})
+          </button>
+        </header>
+        <article>
+          {warning && <p role="alert">{warning}</p>}
+          <div className="heading flex items-center justify-between gap-3">
+            <h1>
+              {tool
+                ? tool.title +
+                  (["bbs", "stirrup", "cost", "slope"].includes(key)
+                    ? ""
+                    : " calculator")
+                : title(key)}
+            </h1>
+            {tool && (
+              <button
+                className="reset"
+                onClick={() => {
+                  change({ ...fields, [key]: {} });
+                  save(false);
+                  name("");
+                }}
+              >
+                <RotateCcw />
+                Reset
+              </button>
+            )}
+          </div>
+          {tool ? (
+            <>
+              <div className="hero">
+                <div className="relative z-10">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Icon />
+                    {r?.label ?? "Check inputs"}
+                  </div>
+                  <div className="number" aria-live="polite">
+                    {r ? show(r.value, r.unit) : "—"}
+                  </div>
+                  <p>{r?.details ?? "Calculated from your dimensions"}</p>
+                </div>
+                <Diagram kind={key} dims={r ? dims : []} />
+              </div>
+              <div className="columns grid gap-5 items-start">
+                <section className="panel">
+                  <h2>
+                    <SlidersHorizontal />
+                    Input parameters
+                  </h2>
+                  <div className="grid grid-cols-2 gap-4">
+                    {tool.fields.map(([id, label, n, u]) => {
+                      const [unit, f] = convert(u, imp);
+                      const raw = current[id] ?? String(n);
+                      return (
+                        <label key={key + id}>
+                          {label}
+                          <div className="field">
+                            <input
+                              aria-label={label}
+                              type="number"
+                              step="any"
+                              value={
+                                raw === ""
+                                  ? ""
+                                  : f === 1
+                                    ? raw
+                                    : Number((+raw * f).toPrecision(12))
+                              }
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                change({
+                                  ...fields,
+                                  [key]: {
+                                    ...current,
+                                    [id]:
+                                      v === "" || f === 1 ? v : String(+v / f),
+                                  },
+                                });
+                                save(false);
+                              }}
+                            />
+                            <span>{unit}</span>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <details>
+                    <summary>
+                      <BookOpen />
+                      Formula & assumptions
+                    </summary>
+                    <p>{tool.formula}</p>
+                  </details>
+                </section>
+                <section className="panel">
+                  <h2>
+                    <Layers />
+                    {key === "slope"
+                      ? "Site measurement"
+                      : "Material breakdown"}
+                  </h2>
+                  {error && <p role="alert">{error}</p>}
+                  {r && (
+                    <>
+                      {r.lines.map(({ material, qty, unit, amount, rate }) => {
+                        const M =
+                          material === "Cement"
+                            ? Package
+                            : material === "Sand"
+                              ? Mountain
+                              : material === "Aggregate"
+                                ? Grip
+                                : Icon;
+                        return (
+                          <div className="line" key={material}>
+                            <div className={"tile " + material}>
+                              <M />
+                            </div>
+                            <div>
+                              <b>{material}</b>
+                              <small>
+                                {show(qty, unit)}{" "}
+                                {material === "Cement" ? "(50 kg)" : ""}
+                              </small>
+                            </div>
+                            <div className="ml-auto text-right">
+                              <b>{money(amount)}</b>
+                              <small>
+                                {money(rate)} / {unit}
+                              </small>
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {r.lines.length ? (
+                        <>
+                          <div className="total">
+                            <span>Estimated cost</span>
+                            <strong>{money(r.total)}</strong>
+                          </div>
+                          <button className="rates" onClick={() => go("rates")}>
+                            <IndianRupee />
+                            Review rates <ArrowRight />
+                          </button>
+                        </>
+                      ) : (
+                        <p>{r.details}</p>
+                      )}
+                      <label>
+                        Item name or bar mark
+                        <input
+                          className="field"
+                          value={mark}
+                          maxLength={60}
+                          placeholder="Optional"
+                          onChange={(e) => {
+                            name(e.target.value);
+                            save(false);
+                          }}
+                        />
+                      </label>
+                      <button
+                        className="primary w-full mt-4"
+                        onClick={add}
+                        disabled={saved}
+                      >
+                        {saved ? (
+                          <>
+                            <Check />
+                            Added to BOQ
+                          </>
+                        ) : (
+                          <>
+                            <Plus />
+                            Add to BOQ
+                          </>
+                        )}
+                      </button>
+                      {saved && (
+                        <button
+                          className="rates mt-3"
+                          onClick={() => go("boq")}
+                        >
+                          View bill of quantities <ArrowRight />
+                        </button>
+                      )}
+                    </>
+                  )}
+                </section>
+              </div>
+            </>
+          ) : key === "rates" ? (
+            <section className="panel">
+              <h2>
+                <IndianRupee />
+                Unit prices in INR
+              </h2>
+              <p>
+                Illustrative prices. Replace with local quotes. Saved BOQ items
+                keep their original rates. Rate units stay fixed in both display
+                modes.
+              </p>
+              <div className="grid sm:grid-cols-2 gap-5 my-6">
+                {materials.map((m) => (
+                  <label key={m}>
+                    {m}
+                    <div className="field">
+                      <input
+                        type="number"
+                        step="any"
+                        aria-label={m}
+                        value={draft[m] ?? prices[m]}
+                        onChange={(e) =>
+                          edit({ ...draft, [m]: e.target.value })
+                        }
+                      />
+                      <span>₹ / {units[m]}</span>
+                    </div>
+                  </label>
+                ))}
+              </div>
+              {!valid && (
+                <p role="alert">Enter rates between 0 and 100 million.</p>
+              )}
+              <button
+                className="primary"
+                disabled={!valid}
+                onClick={() => {
+                  set({
+                    ...data,
+                    prices: {
+                      ...prices,
+                      ...Object.fromEntries(
+                        Object.entries(draft).map(([m, v]) => [m, +v]),
+                      ),
+                    },
+                  });
+                  edit({});
+                  go("concrete");
+                }}
+              >
+                Save rates
+              </button>
+            </section>
+          ) : (
+            <>
+              <div className="panel">
+                <h2 className="printOnly">CivilCalc India · {project}</h2>
+                <div className="flex items-end flex-wrap gap-3 noPrint">
+                  <label className="grow">
+                    Project name
+                    <input
+                      className="field"
+                      maxLength={90}
+                      value={project}
+                      onChange={(e) =>
+                        set({ ...data, project: e.target.value })
+                      }
+                    />
+                  </label>
+                  <button
+                    className="outline"
+                    disabled={!entries.length}
+                    onClick={() => window.print()}
+                  >
+                    <Printer />
+                    Print / PDF
+                  </button>
+                  <button
+                    className="primary"
+                    disabled={!entries.length}
+                    onClick={() => download(entries, project)}
+                  >
+                    <FileSpreadsheet />
+                    Excel
+                  </button>
+                </div>
+                <p className="my-4">
+                  Metric quantities · INR · {entries.length} items. Check for
+                  overlapping costs before using the total.
+                </p>
+                {!entries.length && (
+                  <button className="rates" onClick={() => go("concrete")}>
+                    Add an estimate from a calculator <ArrowRight />
+                  </button>
+                )}
+                {entries.map((e, i) => (
+                  <section key={i} className="entry">
+                    <div className="flex gap-3 justify-between">
+                      <strong>
+                        {e.mark} · {title(e.key)}
+                      </strong>
+                      <button
+                        aria-label={"Remove " + e.mark}
+                        className="noPrint"
+                        onClick={() =>
+                          set({
+                            ...data,
+                            entries: entries.filter((_, j) => i !== j),
+                          })
+                        }
+                      >
+                        <Trash2 />
+                      </button>
+                    </div>
+                    <p>
+                      {e.label} · {fmt(e.value)} {e.unit} {e.details}
+                    </p>
+                    <small>{e.inputs}</small>
+                    {e.lines.map((l) => (
+                      <div
+                        key={l.material}
+                        className="flex justify-between gap-2 mt-2"
+                      >
+                        <span>
+                          {l.material} · {fmt(l.qty)} {l.unit} × {money(l.rate)}
+                        </span>
+                        <b>{money(l.amount)}</b>
+                      </div>
+                    ))}
+                  </section>
+                ))}
+                <div className="total">
+                  Grand total<strong>{money(sum)}</strong>
+                </div>
+              </div>
+            </>
+          )}
+          <div className="note">
+            <Info />
+            {disclaimer} {tool && "Rates are illustrative until updated."}
+          </div>
+        </article>
+      </main>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
+if (
+  import.meta.env.PROD &&
+  "serviceWorker" in navigator &&
+  location.protocol !== "file:"
+)
+  navigator.serviceWorker
+    .register("./sw.js")
+    .catch(() => console.warn("Offline cache unavailable"));
