@@ -1,3 +1,49 @@
+export function WallAreaDiagram({ fraction }: { fraction: number }) {
+  const width = 288 * Math.min(1, Math.max(0, fraction));
+  return (
+    <svg className="drawing" viewBox="0 0 360 165" aria-hidden="true">
+      <defs>
+        <pattern
+          id="openingHatch"
+          width="8"
+          height="8"
+          patternUnits="userSpaceOnUse"
+        >
+          <path d="M0 8L8 0" stroke="#b2d4ff" strokeWidth="2" />
+        </pattern>
+      </defs>
+      <g fill="#e1f0ff" fontSize="15" fontWeight="600">
+        <text x="36" y="43">
+          Net wall
+        </text>
+        <text x="324" y="43" textAnchor="end">
+          Openings
+        </text>
+      </g>
+      <rect x="36" y="57" width={width} height="48" fill="#88cbff" />
+      <rect
+        x={36 + width}
+        y="57"
+        width={288 - width}
+        height="48"
+        fill="url(#openingHatch)"
+      />
+      <rect
+        x="36"
+        y="57"
+        width="288"
+        height="48"
+        stroke="#e1f0ff"
+        fill="none"
+      />
+      <path d="M36 117v12m0-6h288m0-6v12" stroke="#b2d4ff" />
+      <text x="180" y="145" textAnchor="middle" fontSize="14" fill="#e1f0ff">
+        Gross wall area
+      </text>
+    </svg>
+  );
+}
+
 export function Diagram({ kind, dims }: { kind: string; dims: string[] }) {
   const slab = ["cost", "brick", "concrete", "plaster", "paint"].includes(kind);
   return (
