@@ -268,8 +268,8 @@ function App() {
           ))}
         </nav>
         <footer>
-          <a href="https://github.com/pky916575-afk/civilcalc-india">
-            v1.2.0 · Open source ↗
+          <a href="https://github.com/homeauraconstruction/civilcalc-india">
+            v1.2.1 · Open source ↗
           </a>
         </footer>
       </aside>
@@ -822,10 +822,10 @@ function App() {
             <a href={"#examples/" + (tool ? key : "concrete")}>
               Try a worked example →
             </a>
-            <a href="https://github.com/pky916575-afk/civilcalc-india/issues/new/choose">
+            <a href="https://github.com/homeauraconstruction/civilcalc-india/issues/new/choose">
               Report a problem
             </a>
-            <a href="https://github.com/pky916575-afk/civilcalc-india/blob/main/CONTRIBUTING.md">
+            <a href="https://github.com/homeauraconstruction/civilcalc-india/blob/main/CONTRIBUTING.md">
               Contribute
             </a>
           </div>

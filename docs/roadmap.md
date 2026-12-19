@@ -8,17 +8,17 @@ The gap to investigate is estimation during a site visit where the user has a ph
 
 ## Priorities
 
-1. **Calculation review** — [#4](https://github.com/pky916575-afk/civilcalc-india/issues/4). Compare against hand estimates from independent practitioners. Publish synthetic cases, explain discrepancies and address serious errors before promoting the tool.
-2. **Language access** — [#3](https://github.com/pky916575-afk/civilcalc-india/issues/3). The [nine worked examples](review.md) have a draft Hindi glossary. Check it with native speakers and site staff before translating the main interface, errors, reports and accessibility labels.
+1. **Calculation review** — [#4](https://github.com/homeauraconstruction/civilcalc-india/issues/4). Compare against hand estimates from independent practitioners. Publish synthetic cases, explain discrepancies and address serious errors before promoting the tool.
+2. **Language access** — [#3](https://github.com/homeauraconstruction/civilcalc-india/issues/3). The [nine worked examples](review.md) have a draft Hindi glossary. Check it with native speakers and site staff before translating the main interface, errors, reports and accessibility labels.
 
 ## Delivered in v1.2.0
 
-The [worked examples](review.md) now compare a manually entered result and prepare a note for an independent reviewer. Mixed BOQs separate building and material estimates. Independent hand checks and field terminology are the priorities above. [Devanagari numeral input](https://github.com/pky916575-afk/civilcalc-india/issues/5) is a focused first TypeScript task.
+The [worked examples](review.md) now compare a manually entered result and prepare a note for an independent reviewer. Mixed BOQs separate building and material estimates. Independent hand checks and field terminology are the priorities above. [Devanagari numeral input](https://github.com/homeauraconstruction/civilcalc-india/issues/5) is a focused first TypeScript task.
 
 ## Delivered in v1.1.0
 
-- [#1](https://github.com/pky916575-afk/civilcalc-india/issues/1) adds offline JSON backup, preview, validation and confirmed replacement. Real-device feedback on moving projects is welcome.
-- [#2](https://github.com/pky916575-afk/civilcalc-india/issues/2) adds multiple bend radii and per-arc lengths. The arithmetic is covered by tests. Engineering review remains open.
+- [#1](https://github.com/homeauraconstruction/civilcalc-india/issues/1) adds offline JSON backup, preview, validation and confirmed replacement. Real-device feedback on moving projects is welcome.
+- [#2](https://github.com/homeauraconstruction/civilcalc-india/issues/2) adds multiple bend radii and per-arc lengths. The arithmetic is covered by tests. Engineering review remains open.
 
 ## Recruiting useful feedback
 

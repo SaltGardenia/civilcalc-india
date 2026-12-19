@@ -75,7 +75,7 @@ test("printable classroom example links to the correct calculation", async ({
     page.getByRole("link", { name: "open the worked example" }),
   ).toHaveAttribute(
     "href",
-    "https://pky916575-afk.github.io/civilcalc-india/#examples/bbs",
+    "https://homeauraconstruction.github.io/civilcalc-india/#examples/bbs",
   );
   await page.emulateMedia({ media: "print" });
   await page.setViewportSize({ width: 674, height: 1002 });
@@ -316,6 +316,6 @@ test("standalone build runs without network", async ({ page, context }) => {
   await page.getByText("Reveal calculation").click();
   await page.getByText("Prepare a review note").click();
   await expect(page.getByLabel("Review note", { exact: true })).toHaveValue(
-    /CivilCalc India v1\.2\.0\n/,
+    /CivilCalc India v1\.2\.1\n/,
   );
 });

@@ -5,13 +5,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        Pick [one worked example](https://pky916575-afk.github.io/civilcalc-india/#examples) or use your own synthetic dimensions.
+        Pick [one worked example](https://homeauraconstruction.github.io/civilcalc-india/#examples) or use your own synthetic dimensions.
         Keep names, client records, drawings and locations private. See #4 for the review goal.
   - type: input
     id: tool
     attributes:
       label: Calculator and version
-      placeholder: Concrete, v1.2.0
+      placeholder: Concrete, v1.2.1
     validations:
       required: true
   - type: textarea

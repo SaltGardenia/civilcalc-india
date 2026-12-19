@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Update the calculator, repository links, review notes and issue templates for the move to homeauraconstruction.
+- Refresh the classroom QR code and printable worksheet. Replace earlier printouts and standalone downloads to use the new links.
+- Move saved estimates between addresses with a private JSON backup. The backup format and calculation formulas are unchanged.
+
 ## 1.2.0
 
 - Compare hand calculations in nine examples and copy a local review note that excludes saved project data. Halfway values now round consistently at six decimal places.

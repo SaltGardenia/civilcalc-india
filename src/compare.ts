@@ -61,8 +61,8 @@ export function compareAnswer(key: string, input: string) {
         (difference > 0n ? " above" : " below") +
         " the displayed result";
   const summary = [
-    tools[key].title + " · CivilCalc India v1.2.0",
-    "https://pky916575-afk.github.io/civilcalc-india/#examples/" + key,
+    tools[key].title + " · CivilCalc India v1.2.1",
+    "https://homeauraconstruction.github.io/civilcalc-india/#examples/" + key,
     ...item.fields.map(([label, v]) => label + " = " + v),
     "Entered value = " + entered + " " + item.unit,
     "Displayed result = " + format(answer),

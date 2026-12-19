@@ -1,8 +1,8 @@
 # Contributing
 
-For code contributions, [browse the starter issues](https://github.com/pky916575-afk/civilcalc-india/labels/good%20first%20issue). Reproduce the behaviour first and include the smallest useful test. A review note from the examples page is supporting context only. Include your own working for engineering changes.
+For code contributions, [browse the starter issues](https://github.com/homeauraconstruction/civilcalc-india/labels/good%20first%20issue). Reproduce the behaviour first and include the smallest useful test. A review note from the examples page is supporting context only. Include your own working for engineering changes.
 
-**No coding required.** [Pick a hand check](docs/review.md) or suggest a correction to one Hindi label in [issue 3](https://github.com/pky916575-afk/civilcalc-india/issues/3). A short explanation of the words used on site is enough. Only use synthetic inputs.
+**No coding required.** [Pick a hand check](docs/review.md) or suggest a correction to one Hindi label in [issue 3](https://github.com/homeauraconstruction/civilcalc-india/issues/3). A short explanation of the words used on site is enough. Only use synthetic inputs.
 
 For a first code contribution, each worked example lives in [src/examples.ts](src/examples.ts). The shared engine produces the app result. Keep the expected value and the displayed hand calculation independent of the engine. Add tests for new assumptions and label changes.
 

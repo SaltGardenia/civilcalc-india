@@ -1,6 +1,6 @@
 # Security
 
-Security fixes target the latest stable 1.x release. Please use [private vulnerability reporting](https://github.com/pky916575-afk/civilcalc-india/security/advisories/new) when available. If unavailable, open an issue requesting a private reporting channel without publishing sensitive details.
+Security fixes target the latest stable 1.x release. Please use [private vulnerability reporting](https://github.com/homeauraconstruction/civilcalc-india/security/advisories/new) when available. If unavailable, open an issue requesting a private reporting channel without publishing sensitive details.
 
 Backups are plain JSON and can contain commercially sensitive quantities and rates. Do not attach them to public issues. Store them privately and restore only trusted copies. Validation checks data structure and arithmetic, not file authenticity.
 

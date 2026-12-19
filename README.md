@@ -2,17 +2,19 @@
 
 Estimate materials on site, review the arithmetic and prepare a priced bill of quantities in Indian rupees. The app runs in the browser with no sign-in, paid API or remote calculation service.
 
-[Open the calculator](https://pky916575-afk.github.io/civilcalc-india/) · [Download a standalone copy](https://github.com/pky916575-afk/civilcalc-india/releases/latest) · [Check the maths](docs/calculations.md) · [Contribute](CONTRIBUTING.md)
+[Open the calculator](https://homeauraconstruction.github.io/civilcalc-india/) · [Download a standalone copy](https://github.com/homeauraconstruction/civilcalc-india/releases/latest) · [Check the maths](docs/calculations.md) · [Contribute](CONTRIBUTING.md)
 
-**Version 1.2.0** · [Compare a hand calculation](https://pky916575-afk.github.io/civilcalc-india/#examples/bbs) · [Review a Hindi term](docs/review.md) · [Print a one-page classroom exercise](https://pky916575-afk.github.io/civilcalc-india/field-check.html)
+**Version 1.2.1** · [Compare a hand calculation](https://homeauraconstruction.github.io/civilcalc-india/#examples/bbs) · [Review a Hindi term](docs/review.md) · [Print a one-page classroom exercise](https://homeauraconstruction.github.io/civilcalc-india/field-check.html)
+
+**Moving from the previous site?** Your browser keeps estimates separately for each address. In the original browser, open **Bill of quantities → Back up JSON** if the old app is still available. On the new site, choose **Restore backup** and check the preview before replacing any local data. Keep the JSON private. Reprint the classroom exercise to get the updated QR code.
 
 ## Help check one result
 
 Pick [one of nine examples](docs/review.md). Enter your result in the displayed units before choosing **Reveal calculation**. The app shows the difference at six decimal places. Expand **Prepare a review note** and check the contents before copying. The note contains the fixed example and comparison. It excludes your project details. Sharing is optional and requires a separate action on GitHub.
 
-**Independent reviewers wanted.** [Check one example](https://github.com/pky916575-afk/civilcalc-india/issues/4) or [suggest a Hindi term](https://github.com/pky916575-afk/civilcalc-india/issues/3). The Hindi labels are drafts. For a small TypeScript contribution, try [Devanagari input support](https://github.com/pky916575-afk/civilcalc-india/issues/5). Please use synthetic data and keep project backups private.
+**Independent reviewers wanted.** [Check one example](https://github.com/homeauraconstruction/civilcalc-india/issues/4) or [suggest a Hindi term](https://github.com/homeauraconstruction/civilcalc-india/issues/3). The Hindi labels are drafts. For a small TypeScript contribution, try [Devanagari input support](https://github.com/homeauraconstruction/civilcalc-india/issues/5). Please use synthetic data and keep project backups private.
 
-**Upgrading from 1.1.0 or earlier?** Recheck estimates that mixed an area rate with material costs. Older versions added them together even when the area rate covered the same materials. Version 1.2.0 shows them separately. Back up your project, close all open tabs and reopen the site online to update an older cached copy.
+**Upgrading from 1.1.0 or earlier?** Recheck estimates that mixed an area rate with material costs. Older versions added them together even when the area rate covered the same materials. Version 1.2.1 shows them separately. Back up your project, close all open tabs and reopen the site online to update an older cached copy.
 
 ![Concrete volume, ingredient quantities and estimate in rupees](docs/dashboard.png)
 
@@ -61,7 +63,7 @@ Visit once online over HTTPS and let the service worker install before disconnec
 Use Node.js 24 and pnpm 11.25.0.
 
 ```sh
-git clone https://github.com/pky916575-afk/civilcalc-india.git
+git clone https://github.com/homeauraconstruction/civilcalc-india.git
 cd civilcalc-india
 npm install --global pnpm@11.25.0
 pnpm install --frozen-lockfile

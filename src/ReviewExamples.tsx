@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Link2 } from "lucide-react";
 import { problems, example, hindi } from "./examples";
 import { tools } from "./engine";
 import { compareAnswer } from "./compare";
-const repo = "https://github.com/pky916575-afk/civilcalc-india";
+const repo = "https://github.com/homeauraconstruction/civilcalc-india";
 export function Examples({ id, dark }: { id: string; dark: boolean }) {
   const key = Object.hasOwn(problems, id) ? id : "concrete";
   const item = example(key);
@@ -26,7 +26,7 @@ export function Examples({ id, dark }: { id: string; dark: boolean }) {
   }
   const [copied, copy] = useState("");
   const url =
-    "https://pky916575-afk.github.io/civilcalc-india/#examples/" + key;
+    "https://homeauraconstruction.github.io/civilcalc-india/#examples/" + key;
   const index = Object.keys(problems).indexOf(key);
   const next = Object.keys(problems)[(index + 1) % 9];
   return (

@@ -24,7 +24,7 @@ Distances are in metres, with small dimensions entered in millimetres. One foot 
 
 In either bar calculator, enter the first radius and its angle. Use **Add bend** for subsequent pairs in drawing order, up to 50 groups per mark. When splitting an existing total angle, first reduce it to the share at the first radius. Including the full angle in the first field and again in extra rows counts the same arc twice. All radii are measured to the bar centreline.
 
-For example, 1 m of straight segments, a 90° bend at 40 mm and a 180° bend at 60 mm give a cut of 1 + (20π + 60π) / 1,000 ≈ 1.251327 m per bar. [Try the worked example](https://pky916575-afk.github.io/civilcalc-india/#examples/bbs).
+For example, 1 m of straight segments, a 90° bend at 40 mm and a 180° bend at 60 mm give a cut of 1 + (20π + 60π) / 1,000 ≈ 1.251327 m per bar. [Try the worked example](https://homeauraconstruction.github.io/civilcalc-india/#examples/bbs).
 
 ### Checks on site
 
