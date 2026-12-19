@@ -4,6 +4,62 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { tools } from "../src/engine.ts";
+test("printable classroom example links to the correct calculation", async ({
+  page,
+}) => {
+  await page.goto("/field-check.html");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Two bends, one bar",
+  );
+  await expect(
+    page.getByRole("link", { name: "open the worked example" }),
+  ).toHaveAttribute(
+    "href",
+    "https://pky916575-afk.github.io/civilcalc-india/#examples/bbs",
+  );
+  await page.emulateMedia({ media: "print" });
+  await page.setViewportSize({ width: 674, height: 1002 });
+  await expect(
+    page.getByAltText("QR code for the worked example"),
+  ).toHaveJSProperty("complete", true);
+  await page.screenshot({ path: "test-results/classroom.png", fullPage: true });
+  await page.pdf({
+    path: "test-results/Two-bends-one-bar.pdf",
+    preferCSSPageSize: true,
+    printBackground: true,
+  });
+});
+test("restore mixed-radius marks into a fresh browser context", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Bar bending schedule");
+  await click("Add bend");
+  await page.getByLabel("Bend 2 radius").fill("60");
+  await click("Add to BOQ");
+  await click("BOQ (1)");
+  const download = page.waitForEvent("download");
+  await click("Back up JSON");
+  const file = await (await download).path();
+  const second = await browser.newPage();
+  try {
+    await second.goto(page.url());
+    await second.getByRole("button", { name: "BOQ (0)" }).click();
+    await second.getByLabel("Choose backup").setInputFiles(file);
+    await second.getByText("Replace current project").click();
+    await second.reload();
+    await second.getByRole("button", { name: "BOQ (1)" }).click();
+    await expect(second.locator(".entry")).toContainText(
+      "Bend 2 R 60 mm × 90°",
+    );
+    await expect(second.locator("tbody tr")).toContainText("5.22");
+  } finally {
+    await second.close();
+  }
+});
 test("example links preserve work and use the same result with Hindi labels", async ({
   page,
 }) => {

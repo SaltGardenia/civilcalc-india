@@ -1,0 +1,44 @@
+name: Share a hand calculation
+description: Compare a synthetic example against a calculator, including cases that agree.
+title: "Calculation check — "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pick [one worked example](https://pky916575-afk.github.io/civilcalc-india/#examples) or use your own synthetic dimensions.
+        Keep names, client records, drawings and locations private. See #4 for the review goal.
+  - type: input
+    id: tool
+    attributes:
+      label: Calculator and version
+      placeholder: Concrete, v1.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: dimensions
+    attributes:
+      label: Inputs, units and assumptions
+      description: Include waste, coverage, bend data or any material rates that affect the result.
+    validations:
+      required: true
+  - type: textarea
+    id: working
+    attributes:
+      label: Your independent calculation
+      description: Show steps, expected result, rounding and any relevant reference. Please say if you used software or AI.
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: App result and differences
+      description: Include the displayed units. Agreement is also useful.
+    validations:
+      required: true
+  - type: checkboxes
+    id: credit
+    attributes:
+      label: Optional acknowledgement
+      options:
+        - label: You may credit my public GitHub handle in the review notes.
+          required: false
