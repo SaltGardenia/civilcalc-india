@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0-rc.1
+
+- Enter a hand result before revealing any of the nine worked examples. Compare in the displayed units and copy a local review note without project data.
+- Separate material and area estimates in mixed BOQs, JSON restore previews, print and Excel. Older versions added both even when their scopes overlapped. Check previous budgets that combined the two.
+- Keep the version 1 backup format. Test feedback and independent engineering review are welcome.
+
 ## 1.1.0
 
 - Back up and restore a local BOQ and its rates using a versioned JSON file. Review a preview before replacing any project.

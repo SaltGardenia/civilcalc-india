@@ -28,6 +28,8 @@ For example, 1 m of straight segments, a 90° bend at 40 mm and a 180° bend at 
 
 ### Checks on site
 
+Version 1.2 separates composite area estimates from material amounts when both appear in one BOQ. A building rate can include concrete, paint or other individual items. Each group sums the original, paise-rounded line amounts. Measurements with no priced lines contribute nothing. The app cannot detect repeated quantities or overlapping work within a group.
+
 - Deduct openings and measure the actual surfaces. Brick bonds, frogs, mortar compression, substrate condition, primer, stock lengths and cutting losses can affect quantities.
 - Use qualified, approved details for bend radius, hooks, anchorage, laps, clear cover and bar shape. Do not enter outside dimensions as centreline lengths. The drawing in the interface is schematic. The app does not check bar geometry, minimum radii, member strength or drainage suitability.
 - Review quotations for freight, labour, taxes and scope. Avoid counting a composite building rate alongside the same materials. A zero rate explicitly prices a line at zero.

@@ -16,6 +16,14 @@ A useful first contribution can be as small as one calculation. No installation 
 
 [Share your calculation](https://github.com/pky916575-afk/civilcalc-india/issues/new?template=calculation-check.yml) even if it agrees. Please include the arithmetic. Use fictional quantities and explain any software or AI assistance. An automated test passing does not establish independent review. The examples were prepared with Codex assistance. Track human reviews in [issue 4](https://github.com/pky916575-afk/civilcalc-india/issues/4).
 
+## Compare your hand result
+
+Enter an optional answer using the specified unit. For Indian rupee amounts the form accepts both 20,90,000 and 2,090,000. Use whole numbers for brick counts. The displayed difference uses each value rounded to six decimal places. An agreement at this precision only checks the numbers for that case. It cannot validate an engineering assumption or design.
+
+For the mixed-radius example, entering 1.25 m gives a result 0.001327 m below the displayed calculation. Check whether your rounding explains the difference. Expand **Prepare a review note** and copy it into the comparison field on GitHub. Add your own steps separately, including how you obtained the result. The app does not save the number in project storage or include it in links.
+
+<img src="example.png" width="320" alt="Reviewed bar calculation showing a difference from a sample hand result">
+
 ## हिन्दी शब्दावली की समीक्षा
 
 किसी उदाहरण में **हिन्दी** चुनें। जिस शब्द में बदलाव चाहिए, उसका अंग्रेज़ी नाम, मौजूदा हिन्दी शब्द और अपना सुझाव [यहाँ लिखें](https://github.com/pky916575-afk/civilcalc-india/issues/3)। यदि सम्भव हो तो बताएँ कि उस शब्द का इस्तेमाल साइट पर कैसे होता है। किसी ग्राहक या परियोजना की निजी जानकारी साझा न करें।

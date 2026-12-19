@@ -4,7 +4,13 @@ Estimate materials on site, review the arithmetic and prepare a priced bill of q
 
 [Open the calculator](https://pky916575-afk.github.io/civilcalc-india/) · [Download a standalone copy](https://github.com/pky916575-afk/civilcalc-india/releases/latest) · [Check the maths](docs/calculations.md) · [Contribute](CONTRIBUTING.md)
 
-**New in 1.1** · [Check a mixed-radius bar by hand](https://pky916575-afk.github.io/civilcalc-india/#examples/bbs) · [Review a Hindi term](docs/review.md) · [Print a one-page classroom exercise](https://pky916575-afk.github.io/civilcalc-india/field-check.html)
+**Testing 1.2.0-rc.1** · [Compare a hand calculation](https://pky916575-afk.github.io/civilcalc-india/#examples/bbs) · [Review a Hindi term](docs/review.md) · [Print a one-page classroom exercise](https://pky916575-afk.github.io/civilcalc-india/field-check.html)
+
+## Help check one result
+
+Pick [one of nine examples](docs/review.md). Enter your result in the displayed units before choosing **Reveal calculation**. The app shows the difference at six decimal places. Expand **Prepare a review note** and check the contents before copying. The note contains the fixed example and comparison. It excludes your project details. Sharing is optional and requires a separate action on GitHub.
+
+The live site is testing the release candidate. The latest stable download is still version 1.1.0. The Hindi labels are drafts. Feedback on mobile use, assumptions and rounding is especially helpful.
 
 ![Concrete volume, ingredient quantities and estimate in rupees](docs/dashboard.png)
 
@@ -27,6 +33,8 @@ Estimate materials on site, review the arithmetic and prepare a priced bill of q
 | Slope | Horizontal run, percentage, angle and fall |
 
 Metric and imperial display, INR pricing, light and dark themes and mobile navigation are included. The BOQ and exports use fixed base units for comparison across entries.
+
+When a BOQ contains both a whole-building area estimate and material items, the app shows separate totals on screen, in the backup preview and in PDF and Excel reports. Review the quote scope before adding costs. Previously saved entries retain their historical rates.
 
 <details><summary>View the offline mobile layout</summary>
 
