@@ -31,7 +31,23 @@ export function convert(unit: string, imperial: boolean): [string, number] {
 }
 type Field = [string, string, number, string, number?, boolean?];
 type Values = Record<string, number>;
+export type Bend = { radius: number; angle: number };
+export function arcMm({ radius, angle }: Bend) {
+  if (
+    !Number.isFinite(radius) ||
+    radius <= 0 ||
+    radius > 1e8 ||
+    !Number.isFinite(angle) ||
+    angle < 0 ||
+    angle > 1e8
+  )
+    throw Error(
+      "Enter a positive radius and a non-negative angle for each bend.",
+    );
+  return (Math.PI * radius * angle) / 180;
+}
 type Result = {
+  bends?: Bend[];
   bar?: { count: number; diameter: number };
   label: string;
   value: number;
@@ -43,7 +59,7 @@ type Tool = {
   title: string;
   fields: Field[];
   formula: string;
-  run: (v: Values) => Result;
+  run: (v: Values, additional?: Bend[]) => Result;
 };
 const waste: Field = ["w", "Wastage", 5, "%", 0];
 const area: Field = ["area", "Net area", 100, "m²"];
@@ -67,6 +83,12 @@ const bars = (v: Values, cut: number): Result => ({
     (cut * v.n).toFixed(3) +
     " m total",
 });
+function bentBar(v: Values, straight: number, additional: Bend[] = []): Result {
+  const bends = [{ radius: v.radius, angle: v.angle }, ...additional];
+  const cut =
+    straight + bends.reduce((sum, bend) => sum + arcMm(bend), 0) / 1000;
+  return { ...bars(v, cut), bends };
+}
 const bendFormula =
   "Sum straight centreline segments between tangencies and all bend arcs. Each arc = π × centreline radius × angle / 180. Include hooks and laps from checked drawings. No detailing checks.";
 export const tools: Record<string, Tool> = {
@@ -170,8 +192,8 @@ export const tools: Record<string, Tool> = {
     ],
     formula:
       bendFormula +
-      " Use one common radius per mark. Set angle to zero for a straight bar. Add each mark to the BOQ to build the schedule.",
-    run: (v) => bars(v, v.l + (Math.PI * v.radius * v.angle) / 180000),
+      " Group angles sharing a radius or add each bend in drawing order. Set the first angle to zero for a straight bar. Add each mark to the BOQ to build the schedule.",
+    run: (v, extra) => bentBar(v, v.l, extra),
   },
   stirrup: {
     title: "Stirrup length",
@@ -185,7 +207,7 @@ export const tools: Record<string, Tool> = {
     formula:
       bendFormula +
       " Enter total straight lengths per link excluding arcs, including both tails. The example angles are illustrative.",
-    run: (v) => bars(v, (v.l + (Math.PI * v.radius * v.angle) / 180) / 1000),
+    run: (v, extra) => bentBar(v, v.l / 1000, extra),
   },
   plaster: {
     title: "Plaster",
@@ -250,7 +272,12 @@ export const tools: Record<string, Tool> = {
 };
 export const defaults = (key: string): Values =>
   Object.fromEntries(tools[key].fields.map(([id, , n]) => [id, n]));
-export function calculate(key: string, v: Values, prices: typeof rates) {
+export function calculate(
+  key: string,
+  v: Values,
+  prices: typeof rates,
+  additional: Bend[] = [],
+) {
   for (const [id, label, , , min = 0.000001, int] of tools[key].fields) {
     const n = v[id];
     if (
@@ -271,7 +298,11 @@ export function calculate(key: string, v: Values, prices: typeof rates) {
           " (max 100 million in base units).",
       );
   }
-  const result = tools[key].run(v);
+  const isBar = key === "bbs" || key === "stirrup";
+  if (additional.length && !isBar)
+    throw Error("Only bars and stirrups accept bends.");
+  if (additional.length > 49) throw Error("Limit each mark to 50 bend groups.");
+  const result = tools[key].run(v, additional);
   const lines = Object.entries(result.items).map(([name, qty]) => {
     const material = name as Material,
       rate = prices[material];

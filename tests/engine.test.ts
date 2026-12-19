@@ -1,4 +1,30 @@
 import test from "node:test";
+test("ordered mixed-radius arcs use exact quarter and half circumferences", () => {
+  for (const k of ["bbs", "stirrup"]) {
+    const v = {
+      ...defaults(k),
+      l: k === "bbs" ? 1 : 1000,
+      angle: 90,
+      radius: 40,
+    };
+    const r = calculate(k, v, rates, [{ radius: 60, angle: 180 }]);
+    near(r.value, 1.251327412287);
+    near(
+      r.items.Steel,
+      Math.PI * (defaults(k).d / 2000) ** 2 * 7850 * 10 * 1.251327412287,
+    );
+    assert.deepEqual(r.bends, [
+      { radius: 40, angle: 90 },
+      { radius: 60, angle: 180 },
+    ]);
+    for (const b of [
+      { radius: 0, angle: 90 },
+      { radius: 10, angle: NaN },
+      { radius: 5, angle: -90 },
+    ])
+      assert.throws(() => calculate(k, v, rates, [b]));
+  }
+});
 import assert from "node:assert/strict";
 import { calculate, defaults, rates, convert, tools } from "../src/engine.ts";
 const calc = (key: string, v = {}) =>

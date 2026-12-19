@@ -44,6 +44,8 @@ import {
   type Entry,
   schedule,
   quantities,
+  arcMm,
+  type Bend,
 } from "./engine.ts";
 import { download, disclaimer } from "./export";
 import { Diagram } from "./Diagram";
@@ -102,6 +104,12 @@ function App() {
     [mark, name] = useState(""),
     [saved, save] = useState(false);
   const [fields, change] = useState<Record<string, Record<string, string>>>({});
+  const [groupsByTool, updateGroups] = useState<Record<string, Bend[]>>({});
+  const extra = groupsByTool[key] ?? [];
+  function setBends(next: Bend[]) {
+    updateGroups({ ...groupsByTool, [key]: next });
+    save(false);
+  }
   const [draft, edit] = useState<Record<string, string>>({});
   const [online, network] = useState(navigator.onLine);
   useEffect(() => {
@@ -139,7 +147,7 @@ function App() {
   let r: ReturnType<typeof calculate> | undefined,
     error = "";
   try {
-    if (tool) r = calculate(key, values, prices);
+    if (tool) r = calculate(key, values, prices, extra);
   } catch (e) {
     error = (e as Error).message;
   }
@@ -162,7 +170,25 @@ function App() {
       ...data,
       entries: [
         ...entries,
-        { ...r, inputs, key, mark: mark.trim() || "Item " + next },
+        {
+          ...r,
+          inputs:
+            inputs +
+            extra
+              .map(
+                (b, i) =>
+                  " · Bend " +
+                  (i + 2) +
+                  " R " +
+                  b.radius +
+                  " mm × " +
+                  b.angle +
+                  "°",
+              )
+              .join(""),
+          key,
+          mark: mark.trim() || "Item " + next,
+        },
       ],
     });
     name("");
@@ -281,6 +307,7 @@ function App() {
                 className="reset"
                 onClick={() => {
                   change({ ...fields, [key]: {} });
+                  setBends([]);
                   save(false);
                   name("");
                 }}
@@ -317,10 +344,20 @@ function App() {
                       const raw = current[id] ?? String(n);
                       return (
                         <label key={key + id}>
-                          {label}
+                          {extra.length && id === "angle"
+                            ? "Bend 1 angle"
+                            : extra.length && id === "radius"
+                              ? "Bend 1 radius"
+                              : label}
                           <div className="field">
                             <input
-                              aria-label={label}
+                              aria-label={
+                                extra.length && id === "angle"
+                                  ? "Bend 1 angle"
+                                  : extra.length && id === "radius"
+                                    ? "Bend 1 radius"
+                                    : label
+                              }
                               type="number"
                               step="any"
                               value={
@@ -349,6 +386,86 @@ function App() {
                       );
                     })}
                   </div>
+                  {(key === "bbs" || key === "stirrup") && (
+                    <>
+                      {extra.map((bend, i) => (
+                        <div key={i} className="flex items-end gap-2 mt-4">
+                          {(["radius", "angle"] as const).map((k) => {
+                            const [unit, f] = convert(
+                              k === "angle" ? "°" : "mm",
+                              imp,
+                            );
+                            return (
+                              <label key={k}>
+                                Bend {i + 2} {k}
+                                <div className="field">
+                                  <input
+                                    aria-label={"Bend " + (i + 2) + " " + k}
+                                    type="number"
+                                    step="any"
+                                    value={
+                                      Number.isFinite(bend[k])
+                                        ? Number((bend[k] * f).toPrecision(12))
+                                        : ""
+                                    }
+                                    onChange={(e) =>
+                                      setBends(
+                                        extra.map((b, j) =>
+                                          i !== j
+                                            ? b
+                                            : {
+                                                ...b,
+                                                [k]: e.target.valueAsNumber / f,
+                                              },
+                                        ),
+                                      )
+                                    }
+                                  />
+                                  <span>{unit}</span>
+                                </div>
+                              </label>
+                            );
+                          })}
+                          <button
+                            className="mb-3"
+                            aria-label={"Remove bend " + (i + 2)}
+                            onClick={() =>
+                              setBends(extra.filter((_, j) => i !== j))
+                            }
+                          >
+                            <Trash2 />
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        className="rates mt-4"
+                        disabled={extra.length >= 49}
+                        onClick={() =>
+                          setBends([
+                            ...extra,
+                            { radius: values.radius, angle: 90 },
+                          ])
+                        }
+                      >
+                        <Plus />
+                        Add bend
+                      </button>
+                      {r?.bends && (
+                        <div
+                          className="rounded-lg p-3"
+                          style={{ background: "var(--bg)" }}
+                        >
+                          <b>Arc lengths per bar</b>
+                          {r.bends.map((b, i) => (
+                            <p key={i}>
+                              Bend {i + 1} · R {show(b.radius, "mm")} ×{" "}
+                              {fmt(b.angle)}° = {show(arcMm(b), "mm")}
+                            </p>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
                   <details>
                     <summary>
                       <BookOpen />

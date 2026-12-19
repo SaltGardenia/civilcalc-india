@@ -4,6 +4,28 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { tools } from "../src/engine.ts";
+test("second radius, unit change, invalid input and reset", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("Bar bending schedule").click();
+  await button("Add bend").click();
+  await page.getByLabel("Bend 2 radius").fill("60");
+  await expect(page.locator(".number")).toHaveText("5.22 m");
+  await expect(
+    page.getByText("Bend 2 · R 60 mm × 90° = 94.248 mm"),
+  ).toBeVisible();
+  await button("Imperial").click();
+  await expect(page.locator(".number")).toHaveText("17.126 ft");
+  await button("Metric").click();
+  await page.getByLabel("Bend 2 angle").fill("");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await button("Reset").click();
+  await expect(page.locator(".number")).toHaveText("5.126 m");
+  await expect(page.getByLabel("Bend 2 angle")).toHaveCount(0);
+});
 test("all calculators, schedule, saved rates and exports", async ({ page }) => {
   await page.goto("/");
   const button = (name: string) =>
