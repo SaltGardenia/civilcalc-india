@@ -49,6 +49,7 @@ import {
 } from "./engine.ts";
 import { download, disclaimer } from "./export";
 import { Diagram } from "./Diagram";
+import { BackupPanel } from "./BackupPanel";
 import "./style.css";
 const icons: Record<string, typeof Box> = {
   concrete: Box,
@@ -657,6 +658,20 @@ function App() {
                     Excel
                   </button>
                 </div>
+                <BackupPanel
+                  current={data}
+                  restore={(p) => {
+                    const next = { ...data, ...p };
+                    localStorage.setItem("civilcalc-v1", JSON.stringify(next));
+                    set(next);
+                    updateGroups({});
+                    edit({});
+                    change({});
+                    name("");
+                    save(false);
+                    warn("");
+                  }}
+                />
                 <p className="my-4">
                   Metric quantities · INR · {entries.length} items. Check for
                   overlapping costs before using the total.

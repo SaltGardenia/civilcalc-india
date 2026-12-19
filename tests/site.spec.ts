@@ -4,6 +4,42 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { tools } from "../src/engine.ts";
+test("offline backup, preview, cancellation and explicit restore", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await context.setOffline(true);
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Add to BOQ");
+  await click("BOQ (1)");
+  await page.getByLabel("Project name").fill("South block");
+  const download = page.waitForEvent("download");
+  await click("Back up JSON");
+  const path = await (await download).path();
+  await click("Remove Item 1");
+  await page.getByLabel("Project name").fill("Keep me");
+  const input = page.getByLabel("Choose backup");
+  await input.setInputFiles({
+    name: "bad.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{"),
+  });
+  await expect(page.getByRole("alert")).toBeVisible();
+  await input.setInputFiles(path);
+  await expect(page.getByText("Restore preview")).toBeVisible();
+  await click("Cancel");
+  await expect(page.getByLabel("Project name")).toHaveValue("Keep me");
+  await expect(page.locator(".entry")).toHaveCount(0);
+  await input.setInputFiles(path);
+  await click("Replace current project");
+  await expect(page.getByLabel("Project name")).toHaveValue("South block");
+  await expect(page.locator(".entry")).toHaveCount(1);
+  await expect(
+    page.getByText("Project restored on this device."),
+  ).toBeVisible();
+});
 test("second radius, unit change, invalid input and reset", async ({
   page,
 }) => {
