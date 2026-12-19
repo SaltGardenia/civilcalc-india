@@ -4,6 +4,8 @@ Estimate materials on site, review the arithmetic and prepare a priced bill of q
 
 [Open the calculator](https://pky916575-afk.github.io/civilcalc-india/) · [Download a standalone copy](https://github.com/pky916575-afk/civilcalc-india/releases/latest) · [Check the maths](docs/calculations.md) · [Contribute](CONTRIBUTING.md)
 
+**New in 1.1** · [Check a mixed-radius bar by hand](https://pky916575-afk.github.io/civilcalc-india/#examples/bbs) · [Review a Hindi term](docs/review.md) · [Print a one-page classroom exercise](https://pky916575-afk.github.io/civilcalc-india/field-check.html)
+
 ![Concrete volume, ingredient quantities and estimate in rupees](docs/dashboard.png)
 
 ## Try a slab estimate
@@ -34,6 +36,14 @@ Metric and imperial display, INR pricing, light and dark themes and mobile navig
 
 ## Offline use and privacy
 
+### Move a BOQ to another device
+
+1. Open **Bill of quantities → Back up JSON**. Keep the file private. It includes the project name, BOQ, each item's original rates, and the current rate list. It excludes unsaved edits and display settings.
+2. On the destination device, save a backup of the existing project first. Choose **Restore backup** and select a CivilCalc JSON file (up to 4 MiB). Check the name, item count and total.
+3. **Cancel** keeps your current project. **Replace current project** overwrites the BOQ, rates and unsaved inputs. The import checks the structure and line arithmetic locally. It cannot verify where a file came from or whether a measurement is correct.
+
+### Working offline
+
 Visit once online over HTTPS and let the service worker install before disconnecting. To work without a server, download **CivilCalc-India.html** from Releases and open it in a modern browser. Browser storage holds a single project, rates and preferences. Clearing that storage or moving the file may lose your data. Unsaved calculator inputs reset on reload. Export before closing or changing devices. Other apps on the same origin can share browser storage. Avoid entering confidential client details.
 
 ## Development
@@ -57,7 +67,7 @@ pnpm e2e
 pnpm preview
 ```
 
-Local browser tests use installed Google Chrome and regenerate both screenshots. CI uses Playwright Chromium. For a machine without Chrome, install Chromium with `pnpm exec playwright install chromium` and run the tests with the environment variable `CI=true`. The build creates the static site and single-file edition under `dist/`. GitHub Actions tests pull requests and deploys passing changes to main when Pages is configured for GitHub Actions.
+Local browser tests use installed Google Chrome and regenerate the example, desktop and phone screenshots. CI uses Playwright Chromium. For a machine without Chrome, install Chromium with `pnpm exec playwright install chromium` and run the tests with the environment variable `CI=true`. The build creates the static site and single-file edition under `dist/`. GitHub Actions tests pull requests and deploys passing changes to main when Pages is configured for GitHub Actions.
 
 React, TypeScript, Tailwind CSS and Vite power the app. [The calculation module](src/engine.ts) is independent of React. [Export code](src/export.ts) writes typed spreadsheet cells using fflate. Initial implementation and tests were produced with OpenAI Codex assistance. Independent engineering review is welcome.
 

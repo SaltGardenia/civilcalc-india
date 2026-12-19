@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Back up and restore a local BOQ and its rates using a versioned JSON file. Review a preview before replacing any project.
+- Enter multiple centreline radii on one mark in bar schedules and stirrups. Check individual arc lengths in metric or imperial units.
+- Try nine shareable examples without changing the active estimate. The optional Hindi glossary is a draft for native-speaker feedback. The main interface and exports remain in English.
+- Added a classroom exercise, a reviewer guide and GitHub contribution forms. Independent engineering review is pending.
+
+Existing 1.0 project data is retained in the same browser and origin. Close earlier tabs and reopen the app online to refresh a cached installation. For a local HTML file, browser storage may differ by path. Keep the old file and export its reports before changing file location.
+
 ## 1.0.0
 
 - Added nine calculators, with visible assumptions, validated inputs, metric and imperial display and editable rupee rates.
