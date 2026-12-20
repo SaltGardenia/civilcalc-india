@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { WallInputs } from "./WallInputs";
+import { measureWall, type Wall } from "./wall";
 import {
   Layers,
   Calculator,
@@ -49,7 +51,7 @@ import {
   type Bend,
 } from "./engine.ts";
 import { download, disclaimer } from "./export";
-import { Diagram } from "./Diagram";
+import { Diagram, WallAreaDiagram } from "./Diagram";
 import { BackupPanel } from "./BackupPanel";
 import { Examples } from "./ReviewExamples";
 import "./style.css";
@@ -117,6 +119,12 @@ function App() {
     [mark, name] = useState(""),
     [saved, save] = useState(false);
   const [fields, change] = useState<Record<string, Record<string, string>>>({});
+  const [walls, setWalls] = useState<Record<string, Wall | undefined>>({});
+  const wall = walls[key];
+  function setWall(next?: Wall) {
+    setWalls({ ...walls, [key]: next });
+    save(false);
+  }
   const [groupsByTool, updateGroups] = useState<Record<string, Bend[]>>({});
   const extra = groupsByTool[key] ?? [];
   function setBends(next: Bend[]) {
@@ -157,9 +165,14 @@ function App() {
   for (const [id] of tool?.fields || [])
     if (id in current)
       values[id] = current[id] === "" ? NaN : Number(current[id]);
+  let measured: ReturnType<typeof measureWall> | undefined;
   let r: ReturnType<typeof calculate> | undefined,
     error = "";
   try {
+    if (wall) {
+      measured = measureWall(wall);
+      values.area = measured.net;
+    }
     if (tool) r = calculate(key, values, prices, extra);
   } catch (e) {
     error = (e as Error).message;
@@ -186,6 +199,7 @@ function App() {
         {
           ...r,
           inputs:
+            (measured ? measured.notes + " · " : "") +
             inputs +
             extra
               .map(
@@ -269,7 +283,7 @@ function App() {
         </nav>
         <footer>
           <a href="https://github.com/homeauraconstruction/civilcalc-india">
-            v1.2.1 · Open source ↗
+            v1.3.0 · Open source ↗
           </a>
         </footer>
       </aside>
@@ -326,6 +340,7 @@ function App() {
                 className="reset"
                 onClick={() => {
                   change({ ...fields, [key]: {} });
+                  setWall();
                   setBends([]);
                   save(false);
                   name("");
@@ -347,9 +362,19 @@ function App() {
                   <div className="number" aria-live="polite">
                     {r ? show(r.value, r.unit) : "—"}
                   </div>
-                  <p>{r?.details ?? "Calculated from your dimensions"}</p>
+                  <p>
+                    {measured
+                      ? show(measured.net, "m²") + " net wall area"
+                      : wall
+                        ? "Check the wall dimensions"
+                        : (r?.details ?? "Calculated from your dimensions")}
+                  </p>
                 </div>
-                <Diagram kind={key} dims={r ? dims : []} />
+                {measured ? (
+                  <WallAreaDiagram fraction={measured.net / measured.gross} />
+                ) : (
+                  !wall && <Diagram kind={key} dims={r ? dims : []} />
+                )}
               </div>
               <div className="columns grid gap-5 items-start">
                 <section className="panel">
@@ -357,8 +382,18 @@ function App() {
                     <SlidersHorizontal />
                     Input parameters
                   </h2>
+                  {["brick", "plaster", "paint"].includes(key) && (
+                    <WallInputs
+                      wall={wall}
+                      result={measured}
+                      imperial={imp}
+                      change={setWall}
+                    />
+                  )}
+                  {wall && error && <p role="alert">{error}</p>}
                   <div className="grid grid-cols-2 gap-4">
                     {tool.fields.map(([id, label, n, u]) => {
+                      if (id === "area" && wall) return null;
                       const [unit, f] = convert(u, imp);
                       const raw = current[id] ?? String(n);
                       return (
@@ -500,7 +535,7 @@ function App() {
                       ? "Site measurement"
                       : "Material breakdown"}
                   </h2>
-                  {error && <p role="alert">{error}</p>}
+                  {!wall && error && <p role="alert">{error}</p>}
                   {r && (
                     <>
                       {r.lines.map(({ material, qty, unit, amount, rate }) => {
@@ -682,6 +717,7 @@ function App() {
                     const next = { ...data, ...p };
                     localStorage.setItem("civilcalc-v1", JSON.stringify(next));
                     set(next);
+                      setWalls({});
                     updateGroups({});
                     edit({});
                     change({});

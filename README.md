@@ -4,9 +4,21 @@ Estimate materials on site, review the arithmetic and prepare a priced bill of q
 
 [Open the calculator](https://homeauraconstruction.github.io/civilcalc-india/) · [Download a standalone copy](https://github.com/homeauraconstruction/civilcalc-india/releases/latest) · [Check the maths](docs/calculations.md) · [Contribute](CONTRIBUTING.md)
 
-**Version 1.2.1** · [Compare a hand calculation](https://homeauraconstruction.github.io/civilcalc-india/#examples/bbs) · [Review a Hindi term](docs/review.md) · [Print a one-page classroom exercise](https://homeauraconstruction.github.io/civilcalc-india/field-check.html)
+**Version 1.3.0** · [Compare a hand calculation](https://homeauraconstruction.github.io/civilcalc-india/#examples/bbs) · [Review a Hindi term](docs/review.md) · [Print a one-page classroom exercise](https://homeauraconstruction.github.io/civilcalc-india/field-check.html)
 
 **Moving from the previous site?** Your browser keeps estimates separately for each address. In the original browser, open **Bill of quantities → Back up JSON** if the old app is still available. On the new site, choose **Restore backup** and check the preview before replacing any local data. Keep the JSON private. Reprint the classroom exercise to get the updated QR code.
+
+## Try a wall with one door and two windows
+
+[Open CivilCalc India](https://homeauraconstruction.github.io/civilcalc-india/) or [download the standalone app](https://github.com/homeauraconstruction/civilcalc-india/releases/tag/v1.3.0). No account is needed to try this example.
+
+1. Choose **Paint → Measure a wall and deduct openings**. Enter a 6 m wide, 3 m high wall.
+2. Add a 1 m × 2.1 m door. Add a second opening for two windows, each 1.2 m × 1 m. Use two coats at 10 m²/L and 5% wastage.
+3. Work out the net area and litres independently. Choose **Add to BOQ** and check the saved deductions. Compare with the [calculation notes](docs/calculations.md) and [share your hand check](https://github.com/homeauraconstruction/civilcalc-india/issues/new?template=calculation-check.yml). Include your units, rounding and assumptions. Keep private measurements and drawings off GitHub.
+
+The wall helper is also available in Brickwork and Plaster. Check that openings fit together. Account for additional faces, reveals and local measurement rules separately. Returning to manual entry discards the wall dimensions and restores the previous manual area.
+
+![Paint estimate with a door and two windows deducted from one wall](docs/wall.png)
 
 ## Help check one result
 
@@ -14,7 +26,7 @@ Pick [one of nine examples](docs/review.md). Enter your result in the displayed 
 
 **Independent reviewers wanted.** [Check one example](https://github.com/homeauraconstruction/civilcalc-india/issues/4) or [suggest a Hindi term](https://github.com/homeauraconstruction/civilcalc-india/issues/3). The Hindi labels are drafts. For a small TypeScript contribution, try [Devanagari input support](https://github.com/homeauraconstruction/civilcalc-india/issues/5). Please use synthetic data and keep project backups private.
 
-**Upgrading from 1.1.0 or earlier?** Recheck estimates that mixed an area rate with material costs. Older versions added them together even when the area rate covered the same materials. Version 1.2.1 shows them separately. Back up your project, close all open tabs and reopen the site online to update an older cached copy.
+**Upgrading from 1.1.0 or earlier?** Recheck estimates that mixed an area rate with material costs. Older versions added them together even when the area rate covered the same materials. Version 1.3.0 shows them separately. Back up your project, close all open tabs and reopen the site online to update an older cached copy.
 
 ![Concrete volume, ingredient quantities and estimate in rupees](docs/dashboard.png)
 

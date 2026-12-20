@@ -6,6 +6,10 @@
 
 The gap to investigate is estimation during a site visit where the user has a phone, tape measurements, a local quotation and an unreliable connection. Those project descriptions do not establish a comparable offline, manual workflow combining Indian pricing, a visible calculation basis and bar marks. This is a hypothesis to test with estimators. No adoption is implied.
 
+## Delivered in v1.3.0
+
+Brickwork, Plaster and Paint now deduct grouped rectangular openings. BOQ lines retain their measurements in print, Excel and JSON backups. [Try a wall by hand](../README.md#try-a-wall-with-one-door-and-two-windows) and check the same measurements in feet. We welcome feedback on small screens and examples of when a full deduction would disagree with a project's measurement rules. Use synthetic dimensions only.
+
 ## Priorities
 
 1. **Calculation review** — [#4](https://github.com/homeauraconstruction/civilcalc-india/issues/4). Compare against hand estimates from independent practitioners. Publish synthetic cases, explain discrepancies and address serious errors before promoting the tool.
