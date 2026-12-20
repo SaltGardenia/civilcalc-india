@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- Measure one rectangular wall face in Brickwork, Plaster or Paint. Deduct up to 20 groups of identical openings or enter the net area directly. Check fit, overlap, reveals and applicable measurement rules separately.
+- Keep wall dimensions, counts and deductions with each BOQ line in print, Excel and version 1 backups.
+- Fix a preview bug that retained unsaved wall measurements from the previous project after a restore. Cancelling the restore keeps the drafts. Anyone who used the preview should recheck lines added after switching projects.
+- Add regression checks for restoring projects and 1,000 synthetic wall layouts using integer square millimetres. Independent field review remains open.
+
 ## 1.3.0-rc.1
 
 - Enter a wall width and height in Brickwork, Paint or Plaster and deduct up to 20 groups of rectangular openings. The diagram shows area proportions. It does not place the openings.

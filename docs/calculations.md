@@ -2,7 +2,7 @@
 
 The examples below exercise estimating assumptions. The default rates, bulk density, dry factors, bend geometry, mixture and waste are illustrative. They are not a regional price schedule or a design specification. Check the [engine](../src/engine.ts) and [reference tests](../tests/engine.test.ts) together.
 
-## Wall openings in the 1.3 preview
+## Wall openings in v1.3.0
 
 One rectangle represents one wall face. Gross area = width × height. Subtract the sum of count × opening width × opening height for all groups. The app converts feet to metres before multiplying and uses 12 significant digits for the net area. The diagram compares proportions only.
 

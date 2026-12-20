@@ -283,7 +283,7 @@ function App() {
         </nav>
         <footer>
           <a href="https://github.com/homeauraconstruction/civilcalc-india">
-            v1.3.0-rc.1 · Open source ↗
+            v1.3.0 · Open source ↗
           </a>
         </footer>
       </aside>
