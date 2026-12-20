@@ -69,6 +69,44 @@ test("deductions preserve manual area, isolate tools and stay with the saved lin
   await page.emulateMedia({ media: "print" });
   await expect(page.getByText(new RegExp("Wall 6 × 3 m"))).toBeVisible();
 });
+test("only a confirmed project replacement clears unsaved walls across tools", async ({
+  page,
+}) => {
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto("/");
+  await click("Add to BOQ");
+  await click("BOQ (1)");
+  const download = page.waitForEvent("download");
+  await click("Back up JSON");
+  const path = await (await download).path();
+  for (const tool of ["Brickwork", "Paint"]) {
+    await click(tool);
+    await click("Measure a wall and deduct openings");
+    await page.getByLabel("Wall width").fill("7");
+    await page.getByLabel("Wall height").fill("3");
+    await expect(page.getByText("Net area · 21 m²")).toBeVisible();
+  }
+  await click("BOQ (1)");
+  await page.getByLabel("Choose backup").setInputFiles(path);
+  await click("Cancel");
+  await click("Paint");
+  await expect(page.getByLabel("Wall width")).toHaveValue("7");
+  await click("BOQ (1)");
+  await page.getByLabel("Choose backup").setInputFiles(path);
+  await click("Replace current project");
+  await expect(
+    page.getByText("Project restored on this device."),
+  ).toBeVisible();
+  for (const tool of ["Brickwork", "Paint"]) {
+    await click(tool);
+    await expect(page.getByLabel("Wall width")).toHaveCount(0);
+    await expect(page.getByLabel("Net area", { exact: true })).toHaveValue(
+      "100",
+    );
+  }
+});
+
 test("standalone mobile wall entry handles feet and reset without network", async ({
   page,
   context,

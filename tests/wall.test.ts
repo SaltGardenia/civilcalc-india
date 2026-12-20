@@ -6,6 +6,29 @@ const door = { width: 1, height: 2.1, count: 1 };
 const windows = { width: 1.2, height: 1, count: 2 };
 const wall = { width: 6, height: 3, openings: [door, windows] };
 
+test("wall deductions agree with integer millimetre areas across all group counts", () => {
+  for (let groups = 1; groups <= maxGroups; groups++) {
+    for (let sample = 1; sample <= 50; sample++) {
+      const width = 30000 + sample * 53;
+      const height = 2400 + sample * 19;
+      let netMM2 = width * height;
+      const openings = Array.from({ length: groups }, (_, i) => {
+        const w = 200 + i * 7 + sample;
+        const h = 520 + i * 11 + sample;
+        const count = 1 + ((sample + i) % 3);
+        netMM2 -= w * h * count;
+        return { width: w / 1000, height: h / 1000, count };
+      });
+      const result = measureWall({
+        width: width / 1000,
+        height: height / 1000,
+        openings,
+      });
+      assert.equal(result.net, netMM2 / 1e6);
+    }
+  }
+});
+
 test("one door and two windows reduce one face before waste and coats", () => {
   const { gross, deducted, net, notes } = measureWall(wall);
   assert.equal(gross, 18);

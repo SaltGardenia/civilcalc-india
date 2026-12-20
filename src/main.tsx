@@ -717,6 +717,7 @@ function App() {
                     const next = { ...data, ...p };
                     localStorage.setItem("civilcalc-v1", JSON.stringify(next));
                     set(next);
+                      setWalls({});
                     updateGroups({});
                     edit({});
                     change({});
